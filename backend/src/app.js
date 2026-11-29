@@ -28,6 +28,11 @@ import {
   adminRouter as adminSermonsRoutes,
 } from './routes/sermons.routes.js'
 
+import {
+  publicGalleryRouter,
+  adminGalleryRouter,
+} from './routes/gallery.routes.js'
+
 const app = express()
 
 // -----------------------------------------------------
@@ -157,6 +162,18 @@ app.use('/api/v1/sermons', sermonsRoutes)
 // -----------------------------------------------------
 
 app.use('/api/v1/admin/sermons', adminSermonsRoutes)
+
+// -----------------------------------------------------
+// 7.12 Public Gallery Routes
+// -----------------------------------------------------
+
+app.use('/api/v1/gallery', publicGalleryRouter)
+
+// -----------------------------------------------------
+// 7.13 Admin Gallery Routes
+// -----------------------------------------------------
+
+app.use('/api/v1/admin/gallery', adminGalleryRouter)
 
 // -----------------------------------------------------
 // 8. Not Found Middleware
