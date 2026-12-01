@@ -8,11 +8,11 @@ Backend menggunakan Node.js, Express.js, dan PostgreSQL.
 
 Repository: <https://github.com/willbealrite/web-jkihome>
 
-Branch aktif: `main`
+Branch utama: `main`
 
 ### Application Scope
 
-### Public Website
+#### Public Website
 
 - Home
 - About Us & Church Information
@@ -23,8 +23,9 @@ Branch aktif: `main`
 - Announcements
 - Contact
 - Speaker Flyer Gallery
+- Church Documents
 
-### Admin Dashboard
+#### Admin Dashboard
 
 - Dashboard
 - Annual Theme
@@ -42,7 +43,9 @@ Branch aktif: `main`
 - System Settings
 
 > Speaker Management is not part of the project scope. Speakers are represented through church-published flyers and related content, not through a separate Speaker Management module.
+>
 > Admin Handover / administrator account transfer is not part of the project scope.
+
 ---
 
 ## 2. Technology Stack
@@ -83,20 +86,18 @@ Responsibilities:
 
 ## 4. Backend Structure
 
-```text
-backend/
-├── sql/
-│   ├── migrations/
-│   └── seeds/
-└── src/
-    ├── config/
-    ├── controllers/
-    ├── jobs/
-    ├── middleware/
-    ├── routes/
-    ├── scripts/
-    └── services/
-```
+    backend/
+    ├── sql/
+    │   ├── migrations/
+    │   └── seeds/
+    └── src/
+        ├── config/
+        ├── controllers/
+        ├── jobs/
+        ├── middleware/
+        ├── routes/
+        ├── scripts/
+        └── services/
 
 ---
 
@@ -104,7 +105,7 @@ backend/
 
 Environment configuration is stored in `backend/.env`.
 
-Required configuration includes:
+Configuration includes:
 
 - `NODE_ENV`
 - `PORT`
@@ -286,10 +287,12 @@ Features:
 - Sorting
 - Media detail
 - Media reference protection
-- Media deletion lifecycle
+- Media deletion lifecycle integration
 - Deletion retry
 - Background deletion processing
 - Activity logging
+
+The Media Library supports image and document media handling according to the implemented upload and validation rules.
 
 ### 7.7 Speaker Flyer Gallery
 
@@ -321,9 +324,9 @@ Deleting a gallery entry does not delete its Media Library asset.
 
 Implementation checkpoint: commit `66312ab`.
 
----
-
 ### 7.8 Services Schedule
+
+Status: IMPLEMENTED
 
 The Services Schedule API provides management of static service schedule information.
 
@@ -342,7 +345,7 @@ The Services Schedule uses editable static content rather than a complex schedul
 
 ### 7.9 Announcements
 
-The Announcements API is implemented.
+Status: IMPLEMENTED
 
 Implemented functionality:
 
@@ -361,7 +364,7 @@ Migrations: 010 and 020
 
 ### 7.10 Homepage Settings
 
-The Homepage Settings API is implemented.
+Status: IMPLEMENTED
 
 Implemented functionality:
 
@@ -377,6 +380,59 @@ Implemented functionality:
 - Activity logging
 
 Migration: 011
+
+### 7.11 Church Documents
+
+Status: IMPLEMENTED — IMAGE AND PDF LIFECYCLE TESTED
+
+Implemented functionality:
+
+- Public listing of published documents
+- Admin listing
+- Admin detail
+- Create
+- Update
+- Delete document record
+- Media association
+- Document type and metadata management
+- DRAFT, SCHEDULED, PUBLISHED and ARCHIVED status support
+- Published content filtering
+- Image and PDF upload handling
+- File validation
+- Activity logging
+
+Migration: 013
+
+Church Documents supports image and PDF uploads through the Media Library / Cloudinary infrastructure.
+
+Deleting a Church Document record does not automatically delete the associated Media Library asset. Media deletion is handled separately through the media deletion lifecycle.
+
+### 7.12 Media Deletion Lifecycle
+
+Status: IMPLEMENTED — API / DATABASE LIFECYCLE TESTED
+
+Implemented infrastructure includes:
+
+- Media reference checking
+- Deletion request handling
+- DELETE_PENDING lifecycle state
+- Background deletion processing
+- Retry handling
+- Lifecycle protection for referenced media
+
+Media deletion is managed independently from content-record deletion to protect assets still referenced by other content.
+
+### 7.13 Admin Activity Logging Infrastructure
+
+Status: IMPLEMENTED
+
+Activity logging infrastructure is implemented and integrated into supported backend workflows.
+
+- Activity log schema
+- Logging integration in supported modules
+- Transactional logging where implemented
+
+The Admin Activity Logs query / management API is tracked separately and should not be considered implemented unless verified in the current codebase.
 
 ---
 
@@ -446,34 +502,15 @@ Planned functionality:
 - Public information endpoints
 - Activity logging
 
-### 8.4 Church Documents
+### 8.4 Admin Activity Logs Query API
 
-Status: DATABASE IMPLEMENTED — API MANAGEMENT PENDING
-
-Migration: 013
-
-Planned functionality:
-
-- Admin listing
-- Admin detail
-- Create
-- Update
-- Media association
-- Document type management as required
-- Status lifecycle
-- Scheduled publishing
-- Public documents listing
-- Activity logging
-
-### 8.5 Admin Activity Logs Query API
-
-Status: LOGGING INFRASTRUCTURE IMPLEMENTED — QUERY API PENDING
+STATUS: LOGGING INFRASTRUCTURE IMPLEMENTED — QUERY API PENDING / NOT VERIFIED
 
 Migration: 014
 
-Activity logging is already integrated into several implemented modules.
+Activity logging is already integrated into supported modules.
 
-Remaining functionality:
+Query API functionality to be implemented or verified:
 
 - Admin activity listing
 - Pagination
@@ -505,23 +542,15 @@ Scheduler features:
 - Concurrent job protection
 - Activity logging
 
-Scheduler extension is required when additional scheduled-publishing modules are implemented.
+Scheduler extension may be required when additional scheduled-publishing modules are implemented.
 
-Potential extensions:
-
-- Services Schedule
-- Sermons
-- Photo Gallery
-- Announcements
-- Church Documents
-
-Existing scheduler must be extended, not rebuilt.
+Existing scheduler infrastructure should be extended where applicable rather than rebuilt.
 
 ---
 
 ## 10. Testing Status
 
-### Manual Testing Previously Performed
+### Manual Testing Performed
 
 Manual tests have been performed during implementation, including:
 
@@ -531,12 +560,16 @@ Manual tests have been performed during implementation, including:
 - Media upload
 - Media lifecycle
 - Speaker Flyer Gallery lifecycle
+- Services Schedule API checks
+- Church Documents upload and content lifecycle checks for PDF and image files
+
+Testing status is recorded separately from implementation status. Manual lifecycle checks do not imply a complete automated test suite or exhaustive production-readiness verification.
 
 ### Automated Testing
 
 Status: AUTOMATED BACKEND TEST SUITE NOT YET ESTABLISHED / NOT VERIFIED
 
-Remaining:
+Areas requiring a formal automated test suite include:
 
 - Unit tests
 - Service tests
@@ -545,8 +578,6 @@ Remaining:
 - Scheduler tests
 - Authentication edge cases
 - Full backend integration testing
-
-Testing status must be recorded separately from implementation status.
 
 ---
 
@@ -570,7 +601,7 @@ Security foundations already implemented include:
 - Media lifecycle protection
 - Database constraints
 
-Remaining:
+Further review and verification may include:
 
 - Final security review
 - Authorization coverage review
@@ -581,7 +612,7 @@ Remaining:
 - Error handling review
 - Production configuration review
 
-This is a review and validation task, not a rebuild of existing security infrastructure.
+These are review and validation tasks, not a rebuild of existing infrastructure.
 
 ---
 
@@ -592,16 +623,15 @@ This is a review and validation task, not a rebuild of existing security infrast
 1. Sermons
 2. Photo Gallery
 3. Church Settings / Church Information
-4. Church Documents
-5. Admin Activity Logs Query API
+4. Admin Activity Logs Query API
 
-### Cross-Module Tasks
+### Cross-Module / Project Tasks
 
 1. Extend scheduler for additional scheduled content where required.
 2. Establish automated backend tests.
 3. Perform full backend integration testing.
 4. Complete security and reliability review.
-5. Review API contracts where necessary for remaining modules.
+5. Document API endpoints and contracts for frontend integration.
 6. Integrate frontend with backend.
 7. Production deployment and verification.
 
@@ -618,17 +648,19 @@ This is a review and validation task, not a rebuild of existing security infrast
 - Daily Devotional
 - Admin Dashboard
 - Media Library
+- Media Deletion Lifecycle
 - Speaker Flyer Gallery
 - Services Schedule
 - Announcements
 - Homepage Settings
+- Church Documents
+- Admin Activity Logging Infrastructure
 
 ### Database Foundation Available — API Pending
 
 - Sermons
 - Photo Gallery
 - Church Settings / Church Information
-- Church Documents
 - Admin Activity Logs Query API
 
 ### Explicitly Out of Scope
@@ -642,31 +674,10 @@ Repository: `willbealrite/web-jkihome`
 
 Branch: `main`
 
-Checkpoint commit: `ae289b2`
+Checkpoint commit: `633fa2f`
 
 Checkpoint description:
 
-`feat: implement homepage settings API`
+`feat: add church documents backend`
 
-At this checkpoint, Announcements and Homepage Settings API implementations have been committed and pushed. The working tree was clean after the push.
-
----
-
-## 14. Handover Instructions for Future Development Sessions
-
-Before implementing a new module:
-
-1. Read this README in full.
-2. Inspect the actual GitHub repository and current branch.
-3. Verify the current code, migrations, routes, controllers, services, jobs and middleware.
-4. Confirm the module's actual implementation status.
-5. Do not reimplement modules marked IMPLEMENTED.
-6. Distinguish existing implementation from incomplete testing.
-7. Use existing database migrations and infrastructure whenever applicable.
-8. Follow the established Routes → Controllers → Services architecture.
-9. Preserve existing authentication, security, logging and validation conventions.
-10. Update this README when a module or significant milestone is completed.
-
-Do not assume that a module is incomplete merely because it appears on an old roadmap.
-
-The repository and this README are the primary checkpoint references for continuing backend development.
+At this checkpoint, the Church Documents backend implementation has been committed and pushed to `main`.
