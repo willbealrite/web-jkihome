@@ -38,6 +38,11 @@ import {
   adminRouter as adminAnnouncementsRoutes,
 } from './routes/announcements.routes.js'
 
+import {
+  publicRouter as homepageSettingsRoutes,
+  adminRouter as adminHomepageSettingsRoutes,
+} from './routes/homepage-settings.routes.js'
+
 const app = express()
 
 // -----------------------------------------------------
@@ -191,6 +196,18 @@ app.use('/api/v1/announcements', announcementsRoutes)
 // -----------------------------------------------------
 
 app.use('/api/v1/admin/announcements', adminAnnouncementsRoutes)
+
+// -----------------------------------------------------
+// 7.16 Public Homepage Settings Routes
+// -----------------------------------------------------
+
+app.use('/api/v1/homepage-settings', homepageSettingsRoutes)
+
+// -----------------------------------------------------
+// 7.17 Admin Homepage Settings Routes
+// -----------------------------------------------------
+
+app.use('/api/v1/admin/homepage-settings', adminHomepageSettingsRoutes)
 
 // -----------------------------------------------------
 // 8. Not Found Middleware
