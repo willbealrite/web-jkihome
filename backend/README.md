@@ -125,7 +125,7 @@ Never commit `.env` or secret credentials.
 
 ## 6. Database & Migration Inventory
 
-The repository contains database migrations numbered 001–018.
+The repository contains database migrations numbered 001–020.
 
 | Migration | Purpose |
 | --- | --- |
@@ -147,6 +147,8 @@ The repository contains database migrations numbered 001–018.
 | 016 | Daily Devotional date uniqueness |
 | 017 | Speaker Flyer Gallery |
 | 018 | Media deletion lifecycle |
+| 019 | Services Schedule items |
+| 020 | Announcement category consolidation |
 
 Migration history should be preserved. Schema changes must be introduced through new migrations rather than modifying already-applied migrations without a deliberate migration strategy.
 
@@ -321,32 +323,68 @@ Implementation checkpoint: commit `66312ab`.
 
 ---
 
+### 7.8 Services Schedule
+
+The Services Schedule API provides management of static service schedule information.
+
+Implemented functionality:
+
+- Public listing of active schedule items
+- Admin listing and management
+- Create and update schedule items
+- Active / inactive status management
+- Display ordering
+- Activity logging
+
+Migration: 019
+
+The Services Schedule uses editable static content rather than a complex scheduling system.
+
+### 7.9 Announcements
+
+The Announcements API is implemented.
+
+Implemented functionality:
+
+- Public announcement listing
+- Public announcement detail by slug
+- Admin listing and detail
+- Create, update and delete
+- Announcement categories
+- Media Library image association
+- DRAFT, SCHEDULED, PUBLISHED and ARCHIVED status lifecycle
+- Scheduled publishing
+- Public filtering for published announcements
+- Activity logging
+
+Migrations: 010 and 020
+
+### 7.10 Homepage Settings
+
+The Homepage Settings API is implemented.
+
+Implemented functionality:
+
+- Public homepage configuration retrieval
+- Admin settings retrieval
+- Partial settings update
+- Homepage section visibility management
+- Hero title and description management
+- Hero background media association
+- Hero CTA configuration
+- Featured announcement management
+- Request validation
+- Activity logging
+
+Migration: 011
+
+---
+
 ## 8. Modules with Database Foundation — API Implementation Pending
 
 The database foundation for these modules already exists. They must not be treated as new database design projects.
 
-### 8.1 Services Schedule
-
-Status: DATABASE IMPLEMENTED — API MANAGEMENT PENDING
-
-Migration: 007
-
-Planned API functionality:
-
-- Admin listing
-- Admin detail
-- Create
-- Update
-- Status management
-- Scheduled publishing
-- Public listing
-- Activity logging
-
-The project uses the term Services Schedule.
-
-Speaker Management is not included in scope.
-
-### 8.2 Sermons
+### 8.1 Sermons
 
 Status: DATABASE IMPLEMENTED — API MANAGEMENT PENDING
 
@@ -366,7 +404,7 @@ Planned functionality:
 - Public detail
 - Activity logging
 
-### 8.3 Photo Gallery
+### 8.2 Photo Gallery
 
 Status: DATABASE IMPLEMENTED — API MANAGEMENT PENDING
 
@@ -387,44 +425,7 @@ Planned functionality:
 - Public album detail
 - Activity logging
 
-### 8.4 Announcements
-
-Status: DATABASE IMPLEMENTED — API MANAGEMENT PENDING
-
-Migration: 010
-
-Planned functionality:
-
-- Category management as required
-- Admin listing
-- Admin detail
-- Create
-- Update
-- Image/media association
-- Status lifecycle
-- Scheduled publishing
-- Public listing
-- Public detail
-- Activity logging
-
-### 8.5 Homepage Settings
-
-Status: DATABASE IMPLEMENTED — API MANAGEMENT PENDING
-
-Migration: 011
-
-Planned functionality:
-
-- Admin settings retrieval
-- Admin settings update
-- Homepage section visibility management
-- Hero content management
-- Hero media management
-- Featured content management
-- Public homepage configuration
-- Activity logging
-
-### 8.6 Church Information
+### 8.3 Church Settings / Church Information
 
 Status: DATABASE IMPLEMENTED — API MANAGEMENT PENDING
 
@@ -445,7 +446,7 @@ Planned functionality:
 - Public information endpoints
 - Activity logging
 
-### 8.7 Church Documents
+### 8.4 Church Documents
 
 Status: DATABASE IMPLEMENTED — API MANAGEMENT PENDING
 
@@ -464,7 +465,7 @@ Planned functionality:
 - Public documents listing
 - Activity logging
 
-### 8.8 Admin Activity Logs Query API
+### 8.5 Admin Activity Logs Query API
 
 Status: LOGGING INFRASTRUCTURE IMPLEMENTED — QUERY API PENDING
 
@@ -588,18 +589,15 @@ This is a review and validation task, not a rebuild of existing security infrast
 
 ### Main API Modules Remaining
 
-1. Services Schedule
-2. Sermons
-3. Photo Gallery
-4. Announcements
-5. Homepage Settings
-6. Church Information
-7. Church Documents
-8. Admin Activity Logs Query API
+1. Sermons
+2. Photo Gallery
+3. Church Settings / Church Information
+4. Church Documents
+5. Admin Activity Logs Query API
 
 ### Cross-Module Tasks
 
-1. Extend scheduler for additional scheduled content.
+1. Extend scheduler for additional scheduled content where required.
 2. Establish automated backend tests.
 3. Perform full backend integration testing.
 4. Complete security and reliability review.
@@ -621,15 +619,15 @@ This is a review and validation task, not a rebuild of existing security infrast
 - Admin Dashboard
 - Media Library
 - Speaker Flyer Gallery
+- Services Schedule
+- Announcements
+- Homepage Settings
 
 ### Database Foundation Available — API Pending
 
-- Services Schedule
 - Sermons
 - Photo Gallery
-- Announcements
-- Homepage Settings
-- Church Information
+- Church Settings / Church Information
 - Church Documents
 - Admin Activity Logs Query API
 
@@ -644,13 +642,13 @@ Repository: `willbealrite/web-jkihome`
 
 Branch: `main`
 
-Checkpoint commit: `66312ab`
+Checkpoint commit: `ae289b2`
 
 Checkpoint description:
 
-`feat(backend): implement speaker flyer gallery API`
+`feat: implement homepage settings API`
 
-At this checkpoint, Speaker Flyer Gallery implementation has been committed and pushed. The working tree was clean after the push.
+At this checkpoint, Announcements and Homepage Settings API implementations have been committed and pushed. The working tree was clean after the push.
 
 ---
 
