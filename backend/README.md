@@ -1,683 +1,610 @@
-# Backend — JKI Home Church Official Website
+<!-- markdownlint-disable MD013 -->
 
-## 1. Project Overview
+# JKI Home Church Backend
 
-Backend merupakan REST API untuk JKI Home Church Official Website. Backend menyediakan layanan autentikasi Admin, pengelolaan konten gereja, publikasi konten, media management, dan data untuk Public Website serta Admin Dashboard.
+## 1. Gambaran Proyek
 
-Backend menggunakan Node.js, Express.js, dan PostgreSQL.
+JKI Home Church Backend adalah REST API yang dibangun untuk mendukung website JKI Home Church serta sistem administrasi konten melalui Admin Panel.
 
-Repository: <https://github.com/willbealrite/web-jkihome>
+Backend ini menangani pengelolaan konten gereja, autentikasi administrator, jadwal pelayanan, tema bulanan, renungan harian, media, pengumuman, dokumen gereja, serta berbagai konfigurasi website.
 
-Branch utama: `main`
+Backend dirancang dengan pemisahan tanggung jawab antara routes, controllers, services, middleware, configuration, database, dan background jobs agar sistem mudah dipelihara dan dikembangkan.
 
-### Application Scope
+### Fungsi Utama
 
-#### Public Website
-
-- Home
-- About Us & Church Information
-- Services Schedule
-- Daily Devotional
-- Sermons
-- Photo Gallery
-- Announcements
-- Contact
-- Speaker Flyer Gallery
-- Church Documents
-
-#### Admin Dashboard
-
-- Dashboard
-- Annual Theme
-- Monthly Theme
-- Daily Devotional
-- Services Schedule
-- Sermons
-- Photo Gallery
-- Announcements
-- Homepage Settings
-- Church Information
-- Church Documents
-- Media Library
-- Admin Activity Logs
-- System Settings
-
-> Speaker Management is not part of the project scope. Speakers are represented through church-published flyers and related content, not through a separate Speaker Management module.
->
-> Admin Handover / administrator account transfer is not part of the project scope.
+- Menyediakan API untuk website publik.
+- Menyediakan API untuk Admin Panel.
+- Mengelola autentikasi dan session administrator.
+- Mengelola konten gereja.
+- Mengelola media dan upload file.
+- Menyediakan background workers untuk proses otomatis.
+- Menghubungkan aplikasi dengan PostgreSQL.
+- Menyediakan validasi, keamanan, dan kontrol akses API.
 
 ---
 
-## 2. Technology Stack
+## 2. Teknologi
 
-- Node.js
-- Express.js 5
-- PostgreSQL 18
-- `pg` / node-postgres
-- JWT
-- bcrypt
-- express-rate-limit
-- Helmet
-- CORS
-- cookie-parser
-- dotenv
-- Cloudinary
-- Sharp
-- Nodemon
-
----
-
-## 3. Architecture
-
-Backend architecture:
-
-`Routes → Controllers → Services → PostgreSQL`
-
-Responsibilities:
-
-- Routes: API endpoint definitions, middleware, authentication and request validation.
-- Controllers: request/response handling.
-- Services: business logic, database operations and transactional workflows.
-- Middleware: authentication, validation, security and error handling.
-- Jobs: scheduled publishing and background lifecycle processing.
-- SQL migrations: database schema, constraints, indexes and triggers.
+| Teknologi | Fungsi |
+| --- | --- |
+| Node.js | Runtime backend |
+| Express.js | Web framework |
+| PostgreSQL | Database |
+| pg | PostgreSQL client |
+| bcrypt | Password hashing |
+| JWT | Authentication tokens |
+| Cookie Parser | Cookie handling |
+| Helmet | HTTP security headers |
+| CORS | Cross-origin access control |
+| express-rate-limit | Rate limiting |
+| Cloudinary | Media storage |
+| dotenv | Environment configuration |
 
 ---
 
-## 4. Backend Structure
+## 3. Arsitektur Backend
+
+Backend menggunakan struktur modular dengan pemisahan tanggung jawab.
+
+    Client / Website / Admin Panel
+                |
+                v
+            Express App
+                |
+                v
+              Routes
+                |
+                v
+           Controllers
+                |
+                v
+             Services
+                |
+                v
+            PostgreSQL
+
+Middleware digunakan untuk menangani autentikasi, validasi request, CSRF protection, upload handling, dan error handling.
+
+Background jobs digunakan untuk proses otomatis yang berjalan di luar request-response cycle.
+
+### Layer Responsibilities
+
+#### Routes
+
+Menentukan endpoint API, HTTP methods, middleware, dan controller yang menangani request.
+
+#### Controllers
+
+Menangani request dan response HTTP serta menghubungkan request dengan service.
+
+#### Services
+
+Menangani business logic, database operations, dan proses internal aplikasi.
+
+#### Middleware
+
+Menangani authentication, validation, security, request processing, dan error handling.
+
+#### Configuration
+
+Menangani konfigurasi aplikasi, database, authentication, dan layanan eksternal.
+
+#### Jobs
+
+Menjalankan proses background secara otomatis.
+
+---
+
+## 4. Struktur Backend
+
+Struktur backend utama:
 
     backend/
+    ├── src/
+    │   ├── app.js
+    │   ├── config/
+    │   │   ├── auth.js
+    │   │   ├── cloudinary.js
+    │   │   ├── database.js
+    │   │   └── env.js
+    │   ├── controllers/
+    │   ├── jobs/
+    │   │   └── theme-publisher.job.js
+    │   ├── middleware/
+    │   ├── routes/
+    │   ├── services/
+    │   └── utils/
     ├── sql/
     │   ├── migrations/
     │   └── seeds/
-    └── src/
-        ├── config/
-        ├── controllers/
-        ├── jobs/
-        ├── middleware/
-        ├── routes/
-        ├── scripts/
-        └── services/
+    ├── scripts/
+    │   ├── create-admin.js
+    │   └── test-db.js
+    ├── server.js
+    ├── package.json
+    ├── API_DOCUMENTATION.md
+    └── API_ENDPOINT_CHECKLIST.md
+
+### Directory Responsibilities
+
+| Directory / File | Fungsi |
+| --- | --- |
+| `src/app.js` | Express application setup, middleware dan route registration |
+| `src/config/` | Konfigurasi aplikasi dan layanan |
+| `src/controllers/` | HTTP request dan response handlers |
+| `src/jobs/` | Background jobs |
+| `src/middleware/` | Authentication, validation, security dan error handling |
+| `src/routes/` | API route definitions |
+| `src/services/` | Business logic dan database operations |
+| `src/utils/` | Directory untuk shared utilities |
+| `sql/migrations/` | Database migrations |
+| `sql/seeds/` | Directory untuk seed data |
+| `scripts/` | Utility scripts |
+| `server.js` | Server entry point |
 
 ---
 
 ## 5. Environment Configuration
 
-Environment configuration is stored in `backend/.env`.
+Backend menggunakan environment variables untuk konfigurasi runtime, database, authentication, dan layanan eksternal.
 
-Configuration includes:
+Environment variables dimuat melalui `dotenv` dari file `.env` di directory backend.
 
-- `NODE_ENV`
-- `PORT`
-- `DB_HOST`
-- `DB_PORT`
-- `DB_NAME`
-- `DB_USER`
-- `DB_PASSWORD`
-- `JWT_ACCESS_SECRET`
-- `JWT_REFRESH_SECRET`
-- `CLIENT_ORIGIN`
+### Required Environment Variables
 
-Cloudinary configuration is required for media management.
+| Variable | Fungsi |
+| --- | --- |
+| `NODE_ENV` | Environment aplikasi |
+| `PORT` | Port HTTP server |
+| `DB_HOST` | PostgreSQL host |
+| `DB_PORT` | PostgreSQL port |
+| `DB_NAME` | Database name |
+| `DB_USER` | Database user |
+| `DB_PASSWORD` | Database password |
+| `JWT_ACCESS_SECRET` | Access token signing secret |
+| `JWT_REFRESH_SECRET` | Refresh token signing secret |
+| `CLIENT_ORIGIN` | Origin frontend yang diizinkan |
 
-Never commit `.env` or secret credentials.
+### Optional Environment Variables
+
+| Variable | Fungsi |
+| --- | --- |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud identifier |
+| `CLOUDINARY_API_KEY` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
+
+Cloudinary configuration bersifat optional untuk startup backend secara keseluruhan. Namun, operasi yang membutuhkan Cloudinary memerlukan konfigurasi Cloudinary yang sesuai.
+
+### Environment Validation
+
+Configuration validation mencakup:
+
+- Validasi `NODE_ENV`.
+- Validasi numeric port.
+- Validasi database configuration.
+- Validasi JWT secrets.
+- JWT secrets harus memiliki panjang minimal 32 karakter.
+- Access dan refresh secrets harus berbeda.
+- Validasi `CLIENT_ORIGIN`.
+- `CLIENT_ORIGIN` harus berupa HTTP atau HTTPS origin yang valid tanpa path.
+
+Environment configuration harus disimpan secara lokal atau melalui environment deployment.
+
+Jangan memasukkan file `.env`, password, API secrets, JWT secrets, maupun credential database ke repository.
 
 ---
 
 ## 6. Database & Migration Inventory
 
-The repository contains database migrations numbered 001–020.
+Backend menggunakan PostgreSQL sebagai database utama.
 
-| Migration | Purpose |
+Database schema dikelola melalui SQL migrations yang tersimpan di:
+
+`backend/sql/migrations/`
+
+### Migration Inventory
+
+| Migration | Description |
 | --- | --- |
-| 001 | Foundation / database infrastructure |
-| 002 | Admin account |
-| 003 | Admin sessions and refresh tokens |
-| 004 | Media Library |
-| 005 | Annual Themes, Monthly Themes and Devotionals |
-| 006 | Speaker-related schema |
-| 007 | Services Schedule |
-| 008 | Sermons |
-| 009 | Photo Gallery |
-| 010 | Announcements |
-| 011 | Homepage Settings |
-| 012 | Church Settings |
-| 013 | Church Documents |
-| 014 | Admin Activity Logs |
-| 015 | Scheduler and gallery-related indexes / supporting schema |
-| 016 | Daily Devotional date uniqueness |
-| 017 | Speaker Flyer Gallery |
-| 018 | Media deletion lifecycle |
-| 019 | Services Schedule items |
-| 020 | Announcement category consolidation |
+| `001_foundation.sql` | Foundation database |
+| `002_admins.sql` | Administrator table |
+| `003_admin_sessions_and_refresh_tokens.sql` | Admin sessions dan refresh tokens |
+| `004_media.sql` | Media management |
+| `005_themes_and_devotionals.sql` | Themes dan devotionals |
+| `006_speakers.sql` | Speakers |
+| `007_service_schedules.sql` | Service schedules foundation |
+| `008_sermons.sql` | Sermons |
+| `009_gallery.sql` | Gallery |
+| `010_announcements.sql` | Announcements |
+| `011_homepage_settings.sql` | Homepage settings |
+| `012_church_settings.sql` | Church settings |
+| `013_church_documents.sql` | Church documents |
+| `014_admin_activity_logs.sql` | Admin activity logs |
+| `015_scheduler_and_gallery_indexes.sql` | Scheduler dan gallery indexes |
+| `016_unique_devotional_date.sql` | Unique devotional date constraint |
+| `017_speaker_flyers.sql` | Speaker flyers |
+| `018_media_deletion_lifecycle.sql` | Media deletion lifecycle |
+| `019_service_schedule_items.sql` | Service schedule items |
+| `020_announcement_categories.sql` | Announcement categories |
 
-Migration history should be preserved. Schema changes must be introduced through new migrations rather than modifying already-applied migrations without a deliberate migration strategy.
+### Migration Policy
+
+Database changes harus dikelola melalui migration files.
+
+Migration yang sudah diterapkan tidak boleh diubah secara langsung untuk memperbaiki schema yang sudah berjalan.
+
+Apabila terdapat perubahan schema, buat migration baru dengan nomor berikutnya.
+
+Migration files digunakan untuk menjaga konsistensi database structure antara development dan deployment environments.
 
 ---
 
 ## 7. Implemented Backend Modules
 
-### 7.1 Backend Foundation
+Backend memiliki modul-modul berikut yang telah memiliki implementasi source.
 
-Status: IMPLEMENTED
+### 7.1 Admin Authentication
 
-- Express application
-- PostgreSQL connection pool
-- Environment validation
-- Health endpoint
-- Centralized error handling
-- Not-found handler
-- Request validation middleware
-- Helmet
-- CORS
-- Cookie parser
-- Request body size limit
-- CSRF / Origin protection
-- Graceful shutdown
+Mengelola autentikasi administrator dan session lifecycle.
 
-### 7.2 Admin Authentication & Session Security
+Fitur meliputi:
 
-Status: IMPLEMENTED
+- Admin login.
+- Access token.
+- Refresh token.
+- Session management.
+- Logout.
+- Password-related authentication services.
+- Authentication middleware.
+- Protected admin routes.
 
-- Admin provisioning CLI
-- Single Admin account constraint
-- Login
-- JWT access token
-- Refresh token
-- Refresh token rotation
-- Refresh token reuse detection
-- HttpOnly Secure refresh cookie
-- Logout
-- Admin `/me`
-- Session listing
-- Session revocation
-- Password change
-- Current password verification
-- Password validation
-- Session / refresh token invalidation after password change
-- Authentication rate limiting
-- Security activity logging
+Authentication menggunakan JWT serta mekanisme refresh token dan session management.
 
-Admin account transfer / handover is explicitly out of scope.
+### 7.2 Theme Management
 
-### 7.3 Annual Themes & Monthly Themes
+Mengelola tema tahunan dan tema bulanan gereja.
 
-Status: IMPLEMENTED
+Fitur meliputi:
 
-Admin functionality:
+- Public theme retrieval.
+- Admin theme management.
+- Theme publication scheduling.
+- Theme publishing background job.
 
-- Listing
-- Detail
-- Create
-- Update
-- Status management
+### 7.3 Devotional Management
 
-Public functionality:
+Mengelola renungan harian.
 
-- Current theme endpoint
+Fitur meliputi:
 
-Additional:
+- Public devotional retrieval.
+- Admin devotional management.
+- Devotional validation.
+- Date-based devotional management.
 
-- Scheduled publishing
-- Activity logging
-- Database constraints and indexes
+### 7.4 Admin Dashboard
 
-### 7.4 Daily Devotional
+Menyediakan backend support untuk Admin Dashboard.
 
-Status: IMPLEMENTED
+Modul ini menghubungkan dashboard dengan data dan service yang dibutuhkan untuk administrasi website.
 
-Admin functionality:
+### 7.5 Media Management
 
-- Listing
-- Pagination
-- Filtering
-- Detail
-- Create
-- Update
-- Auto slug generation
-- Status management
+Mengelola media yang digunakan oleh website dan Admin Panel.
 
-Content lifecycle:
+Fitur meliputi:
 
-- DRAFT
-- SCHEDULED
-- PUBLISHED
-- ARCHIVED
+- Media upload.
+- Media listing.
+- Media management.
+- Cloudinary integration.
+- Media deletion lifecycle.
+- Background deletion processing.
 
-Public functionality:
+### 7.6 Speaker Flyers
 
-- Public listing
-- Detail by slug
-- Today's devotional
+Mengelola e-flyer pembicara yang digunakan untuk informasi pelayanan dan jadwal pembicara.
 
-Additional:
+### 7.7 Service Schedule
 
-- Scheduled publishing
-- Unique devotional date constraint
-- Activity logging
+Mengelola informasi jadwal pelayanan gereja melalui Admin Panel.
 
-### 7.5 Admin Dashboard
+Modul ini mendukung pengelolaan informasi jadwal pelayanan berbasis CRUD.
 
-Status: IMPLEMENTED
+### 7.8 Announcements
 
-Endpoint:
+Mengelola pengumuman gereja.
 
-`GET /api/v1/admin/dashboard`
+Fitur meliputi:
 
-Dashboard data includes overview statistics and recent activity, with statistics for existing and planned content modules.
+- Public announcements.
+- Admin announcement management.
+- Announcement validation.
+- Announcement categories.
 
-Dashboard statistics do not imply that all associated content management APIs have been implemented.
+### 7.9 Homepage Settings
 
-### 7.6 Media Library
+Mengelola konfigurasi dan konten yang berkaitan dengan homepage website.
 
-Status: IMPLEMENTED — PRIMARY LIFECYCLE TESTED
+### 7.10 Church Documents
 
-Features:
+Mengelola dokumen gereja yang dapat ditampilkan melalui website.
 
-- Media upload
-- Cloudinary integration
-- Image validation
-- File signature validation
-- Image decoding and re-encoding using Sharp
-- File size restrictions
-- Media listing
-- Pagination
-- Search
-- Filters
-- Sorting
-- Media detail
-- Media reference protection
-- Media deletion lifecycle integration
-- Deletion retry
-- Background deletion processing
-- Activity logging
+Fitur meliputi:
 
-The Media Library supports image and document media handling according to the implemented upload and validation rules.
+- Public document access.
+- Admin document management.
+- Document upload handling.
+- Document validation.
+- Document-related middleware.
 
-### 7.7 Speaker Flyer Gallery
+### 7.11 Sermons
 
-Status: IMPLEMENTED — LIFECYCLE TESTED
+Modul Sermons telah memiliki implementasi source backend, termasuk route, controller, service, dan integration pada aplikasi.
 
-Public endpoint:
+Modul ini menyediakan backend foundation untuk pengelolaan sermon content.
 
-- `GET /api/v1/speaker-flyers`
+### 7.12 Gallery
 
-Admin endpoints:
+Modul Gallery telah memiliki implementasi source backend, termasuk route, controller, service, dan integration pada aplikasi.
 
-- `GET /api/v1/speaker-flyers/admin`
-- `POST /api/v1/speaker-flyers/admin`
-- `PATCH /api/v1/speaker-flyers/admin/:id`
-- `DELETE /api/v1/speaker-flyers/admin/:id`
+Modul ini menyediakan backend foundation untuk pengelolaan gallery content dan mendukung integrasi dengan media management.
 
-Features:
+### 7.13 Church Settings
 
-- Gallery listing
-- Add gallery entry using Media Library media ID
-- Activate / deactivate gallery item
-- Delete gallery entry
-- Public listing filters active entries
-- Admin listing includes inactive entries
-- Media reference protection
-- Activity logging
+Modul Church Settings telah memiliki implementasi source backend, termasuk route, controller, service, validation, dan integration pada aplikasi.
 
-Deleting a gallery entry does not delete its Media Library asset.
+Modul ini menyediakan backend foundation untuk pengelolaan konfigurasi gereja.
 
-Implementation checkpoint: commit `66312ab`.
+### 7.14 Admin Activity Logs
 
-### 7.8 Services Schedule
+Backend memiliki activity logging infrastructure melalui migration dan implementasi service yang berkaitan dengan pencatatan aktivitas administrator.
 
-Status: IMPLEMENTED
-
-The Services Schedule API provides management of static service schedule information.
-
-Implemented functionality:
-
-- Public listing of active schedule items
-- Admin listing and management
-- Create and update schedule items
-- Active / inactive status management
-- Display ordering
-- Activity logging
-
-Migration: 019
-
-The Services Schedule uses editable static content rather than a complex scheduling system.
-
-### 7.9 Announcements
-
-Status: IMPLEMENTED
-
-Implemented functionality:
-
-- Public announcement listing
-- Public announcement detail by slug
-- Admin listing and detail
-- Create, update and delete
-- Announcement categories
-- Media Library image association
-- DRAFT, SCHEDULED, PUBLISHED and ARCHIVED status lifecycle
-- Scheduled publishing
-- Public filtering for published announcements
-- Activity logging
-
-Migrations: 010 and 020
-
-### 7.10 Homepage Settings
-
-Status: IMPLEMENTED
-
-Implemented functionality:
-
-- Public homepage configuration retrieval
-- Admin settings retrieval
-- Partial settings update
-- Homepage section visibility management
-- Hero title and description management
-- Hero background media association
-- Hero CTA configuration
-- Featured announcement management
-- Request validation
-- Activity logging
-
-Migration: 011
-
-### 7.11 Church Documents
-
-Status: IMPLEMENTED — IMAGE AND PDF LIFECYCLE TESTED
-
-Implemented functionality:
-
-- Public listing of published documents
-- Admin listing
-- Admin detail
-- Create
-- Update
-- Delete document record
-- Media association
-- Document type and metadata management
-- DRAFT, SCHEDULED, PUBLISHED and ARCHIVED status support
-- Published content filtering
-- Image and PDF upload handling
-- File validation
-- Activity logging
-
-Migration: 013
-
-Church Documents supports image and PDF uploads through the Media Library / Cloudinary infrastructure.
-
-Deleting a Church Document record does not automatically delete the associated Media Library asset. Media deletion is handled separately through the media deletion lifecycle.
-
-### 7.12 Media Deletion Lifecycle
-
-Status: IMPLEMENTED — API / DATABASE LIFECYCLE TESTED
-
-Implemented infrastructure includes:
-
-- Media reference checking
-- Deletion request handling
-- DELETE_PENDING lifecycle state
-- Background deletion processing
-- Retry handling
-- Lifecycle protection for referenced media
-
-Media deletion is managed independently from content-record deletion to protect assets still referenced by other content.
-
-### 7.13 Admin Activity Logging Infrastructure
-
-Status: IMPLEMENTED
-
-Activity logging infrastructure is implemented and integrated into supported backend workflows.
-
-- Activity log schema
-- Logging integration in supported modules
-- Transactional logging where implemented
-
-The Admin Activity Logs query / management API is tracked separately and should not be considered implemented unless verified in the current codebase.
+Implementasi query API untuk membaca dan mengelola activity logs belum diverifikasi secara menyeluruh.
 
 ---
 
-## 8. Modules with Database Foundation — API Implementation Pending
+## 8. API Documentation
 
-The database foundation for these modules already exists. They must not be treated as new database design projects.
+Dokumentasi API backend dipisahkan dari README agar endpoint details dapat dipelihara secara independen.
 
-### 8.1 Sermons
+### API Documentation
 
-Status: DATABASE IMPLEMENTED — API MANAGEMENT PENDING
+`backend/API_DOCUMENTATION.md`
 
-Migration: 008
+Dokumen ini berisi referensi API backend, termasuk endpoint, request, response, authentication, dan informasi teknis yang relevan berdasarkan implementasi.
 
-Planned functionality:
+### API Endpoint Checklist
 
-- Admin listing
-- Admin detail
-- Create
-- Update
-- Slug management
-- YouTube video integration
-- Status lifecycle
-- Scheduled publishing
-- Public listing
-- Public detail
-- Activity logging
+`backend/API_ENDPOINT_CHECKLIST.md`
 
-### 8.2 Photo Gallery
+Dokumen ini digunakan untuk tracking dan review implementasi endpoint backend.
 
-Status: DATABASE IMPLEMENTED — API MANAGEMENT PENDING
-
-Migration: 009
-
-Planned functionality:
-
-- Gallery category management as required
-- Album management
-- Album listing
-- Album detail
-- Create
-- Update
-- Photo management
-- Photo ordering
-- Cover photo management
-- Public album listing
-- Public album detail
-- Activity logging
-
-### 8.3 Church Settings / Church Information
-
-Status: DATABASE IMPLEMENTED — API MANAGEMENT PENDING
-
-Migration: 012
-
-Planned functionality:
-
-- Admin settings retrieval
-- Admin settings update
-- Church information management
-- History
-- Vision
-- Mission
-- Core values
-- Ministries
-- Address and contact information
-- Social media
-- Public information endpoints
-- Activity logging
-
-### 8.4 Admin Activity Logs Query API
-
-STATUS: LOGGING INFRASTRUCTURE IMPLEMENTED — QUERY API PENDING / NOT VERIFIED
-
-Migration: 014
-
-Activity logging is already integrated into supported modules.
-
-Query API functionality to be implemented or verified:
-
-- Admin activity listing
-- Pagination
-- Filtering by module
-- Filtering by action
-- Filtering by date
-- Filtering by Admin
-- Query validation
-- Testing
+Checklist membantu membedakan endpoint yang telah diimplementasikan, yang telah diverifikasi, serta bagian yang masih memerlukan pemeriksaan.
 
 ---
 
-## 9. Scheduler
+## 9. Scheduler & Background Workers
 
-Status: IMPLEMENTED FOR THEMES & DEVOTIONALS
+Backend memiliki background processes yang dijalankan oleh server.
 
-Current scheduled publishing supports:
+### Theme Publisher Job
 
-- Annual Themes
-- Monthly Themes
-- Daily Devotional
+File:
 
-Scheduler features:
+`backend/src/jobs/theme-publisher.job.js`
 
-- Automatic processing
-- Scheduled interval
-- Batch processing
-- Transaction handling
-- Concurrent job protection
-- Activity logging
+Theme publisher digunakan untuk menangani proses publikasi tema secara otomatis sesuai mekanisme scheduling yang diimplementasikan.
 
-Scheduler extension may be required when additional scheduled-publishing modules are implemented.
+Job diinisialisasi setelah server berhasil melakukan startup.
 
-Existing scheduler infrastructure should be extended where applicable rather than rebuilt.
+### Media Deletion Worker
 
----
+Media deletion worker digunakan untuk menangani proses media deletion lifecycle.
 
-## 10. Testing Status
+Worker diinisialisasi pada startup server dan dihentikan ketika proses graceful shutdown dilakukan.
 
-### Manual Testing Performed
+Background processing digunakan untuk menghindari ketergantungan terhadap proses deletion yang harus selalu diselesaikan secara langsung dalam HTTP request.
 
-Manual tests have been performed during implementation, including:
+### Worker Lifecycle
 
-- Authentication endpoints
-- Admin session-related operations
-- Devotional API checks
-- Media upload
-- Media lifecycle
-- Speaker Flyer Gallery lifecycle
-- Services Schedule API checks
-- Church Documents upload and content lifecycle checks for PDF and image files
+Startup:
 
-Testing status is recorded separately from implementation status. Manual lifecycle checks do not imply a complete automated test suite or exhaustive production-readiness verification.
+1. Database connectivity check.
+2. HTTP server initialization.
+3. Theme publisher initialization.
+4. Media deletion worker initialization.
 
-### Automated Testing
+Shutdown:
 
-Status: AUTOMATED BACKEND TEST SUITE NOT YET ESTABLISHED / NOT VERIFIED
-
-Areas requiring a formal automated test suite include:
-
-- Unit tests
-- Service tests
-- Route integration tests
-- Database integration tests
-- Scheduler tests
-- Authentication edge cases
-- Full backend integration testing
+1. Stop theme publisher.
+2. Stop media deletion worker.
+3. Close HTTP server.
+4. Close database pool.
 
 ---
 
-## 11. Security & Reliability Review
+## 10. Development & Testing
 
-Security foundations already implemented include:
+### Install Dependencies
 
-- Helmet
-- CORS
-- CSRF / Origin protection
-- Secure refresh cookies
-- JWT
-- Refresh token rotation
-- Refresh token reuse detection
-- Authentication rate limiting
-- Parameterized SQL
-- Request validation
-- Central error handling
-- Image validation
-- Image re-encoding
-- Media lifecycle protection
-- Database constraints
+Jalankan dari directory backend:
 
-Further review and verification may include:
+    npm install
 
-- Final security review
-- Authorization coverage review
-- Authentication edge cases
-- Validation consistency
-- Database integrity review
-- Scheduler reliability review
-- Error handling review
-- Production configuration review
+### Run Development Server
 
-These are review and validation tasks, not a rebuild of existing infrastructure.
+    npm run dev
+
+### Run Production Server
+
+    npm start
+
+### Test Database Connection
+
+    npm run test-db
+
+Database test script melakukan pemeriksaan database connection dan query dasar untuk memastikan database dapat diakses.
+
+### Create Administrator
+
+    npm run admin:create
+
+Admin creation script menyediakan proses pembuatan administrator melalui terminal.
+
+Security controls yang diterapkan pada proses ini meliputi:
+
+- Password hashing menggunakan bcrypt.
+- bcrypt rounds 12.
+- Minimum password length 12 characters.
+- Maximum password size 72 UTF-8 bytes.
+- Password confirmation.
+- Email validation.
+- Transaction-based insertion.
+- Exclusive database lock.
+- Pembatasan administrator berdasarkan mekanisme yang diimplementasikan.
+
+Script menolak pembuatan administrator baru apabila administrator telah tersedia sesuai aturan sistem.
+
+### Testing Status
+
+Testing dan validation backend dilakukan melalui development workflow, database checks, endpoint testing, serta review implementasi source.
+
+Status endpoint dan hasil verifikasi harus merujuk kepada API documentation dan endpoint checklist.
+
+Keberadaan implementasi source tidak secara otomatis berarti seluruh endpoint telah melalui pengujian end-to-end.
+
+---
+
+## 11. Security & Reliability
+
+Backend menerapkan beberapa mekanisme security dan reliability.
+
+### HTTP Security
+
+- Helmet.
+- CORS configuration.
+- Restricted allowed origins.
+- Credentials-enabled CORS.
+- Request parsing limits.
+
+### Authentication
+
+- JWT-based authentication.
+- Access token.
+- Refresh token.
+- Session management.
+- Protected admin routes.
+
+### Cookie Security
+
+Refresh cookie menggunakan konfigurasi security yang mencakup:
+
+- HttpOnly.
+- Secure.
+- SameSite Strict.
+- Restricted cookie path.
+
+### CSRF Protection
+
+Backend menggunakan CSRF protection middleware untuk menangani proteksi request sesuai mekanisme yang diimplementasikan.
+
+### Request Validation
+
+Validation middleware digunakan untuk menangani validasi request pada modul-modul yang relevan.
+
+### Rate Limiting
+
+Backend menggunakan express-rate-limit sebagai bagian dari security infrastructure.
+
+### Password Security
+
+Password administrator disimpan melalui bcrypt hashing dan tidak disimpan sebagai plain text.
+
+### Database Reliability
+
+- PostgreSQL connection pooling.
+- Connection timeout.
+- Idle timeout.
+- Database connectivity checks.
+- Graceful shutdown.
+
+### Error Handling
+
+Backend memiliki centralized error handling middleware serta not-found middleware untuk menangani error dan request yang tidak ditemukan.
 
 ---
 
 ## 12. Backend Development Roadmap
 
-### Main API Modules Remaining
+Pengembangan backend dapat dilanjutkan melalui beberapa tahap.
 
-1. Sermons
-2. Photo Gallery
-3. Church Settings / Church Information
-4. Admin Activity Logs Query API
+### Verification
 
-### Cross-Module / Project Tasks
+- Melakukan verifikasi endpoint secara menyeluruh.
+- Memastikan API documentation sesuai dengan source.
+- Melengkapi API endpoint checklist.
+- Melakukan integration testing.
 
-1. Extend scheduler for additional scheduled content where required.
-2. Establish automated backend tests.
-3. Perform full backend integration testing.
-4. Complete security and reliability review.
-5. Document API endpoints and contracts for frontend integration.
-6. Integrate frontend with backend.
-7. Production deployment and verification.
+### Module Review
+
+- Review implementasi Sermons.
+- Review implementasi Gallery.
+- Review implementasi Church Settings.
+- Review activity logs query capabilities.
+
+### Reliability
+
+- Melakukan pengujian background workers.
+- Memastikan graceful shutdown.
+- Memastikan media deletion lifecycle berjalan sesuai kebutuhan.
+- Memastikan deployment configuration sesuai environment.
+
+### Maintenance
+
+- Menjaga migration consistency.
+- Memelihara dokumentasi.
+- Memperbarui endpoint checklist.
+- Melakukan security review secara berkala.
+
+Roadmap dapat berubah sesuai kebutuhan pengembangan website dan Admin Panel.
 
 ---
 
 ## 13. Project Status Summary
 
-### Implemented
+JKI Home Church Backend telah memiliki foundation backend yang mencakup application architecture, database migrations, authentication, content management, media handling, administration modules, background jobs, dan security middleware.
 
-- Backend Foundation
-- Admin Authentication & Session Security
-- Annual Themes
-- Monthly Themes
-- Daily Devotional
-- Admin Dashboard
-- Media Library
-- Media Deletion Lifecycle
-- Speaker Flyer Gallery
-- Services Schedule
-- Announcements
-- Homepage Settings
-- Church Documents
-- Admin Activity Logging Infrastructure
+Implemented source modules mencakup:
 
-### Database Foundation Available — API Pending
+- Admin Authentication.
+- Admin Dashboard.
+- Themes.
+- Devotionals.
+- Media.
+- Speaker Flyers.
+- Service Schedules.
+- Announcements.
+- Homepage Settings.
+- Church Documents.
+- Sermons.
+- Gallery.
+- Church Settings.
+- Activity Logging Infrastructure.
 
-- Sermons
-- Photo Gallery
-- Church Settings / Church Information
-- Admin Activity Logs Query API
+Status verifikasi endpoint dan testing tetap mengacu kepada dokumentasi API serta endpoint checklist.
 
-### Explicitly Out of Scope
+### Backend Documentation
 
-- Speaker Management
-- Admin Handover / account transfer
+- [API Documentation](./API_DOCUMENTATION.md)
+- [API Endpoint Checklist](./API_ENDPOINT_CHECKLIST.md)
 
-### Current Backend Checkpoint
+### Historical Development Checkpoint
 
-Repository: `willbealrite/web-jkihome`
+`633fa2f`
 
-Branch: `main`
+Checkpoint ini merupakan historical development reference terkait tahap pengembangan Church Documents, bukan penanda commit terbaru.
 
-Checkpoint commit: `633fa2f`
+---
 
-Checkpoint description:
-
-`feat: add church documents backend`
-
-At this checkpoint, the Church Documents backend implementation has been committed and pushed to `main`.
+JKI Home Church Backend — Backend API for JKI Home Church Website and Administration System.
