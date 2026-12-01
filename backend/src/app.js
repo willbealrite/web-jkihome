@@ -48,6 +48,11 @@ import {
   adminRouter as adminChurchSettingsRoutes,
 } from './routes/church-settings.routes.js'
 
+import {
+  publicRouter as churchDocumentsRoutes,
+  adminRouter as adminChurchDocumentsRoutes,
+} from './routes/church-documents.routes.js'
+
 const app = express()
 
 // -----------------------------------------------------
@@ -225,6 +230,18 @@ app.use('/api/v1/church-settings', churchSettingsRoutes)
 // -----------------------------------------------------
 
 app.use('/api/v1/admin/church-settings', adminChurchSettingsRoutes)
+
+// -----------------------------------------------------
+// 7.20 Public Church Documents Routes
+// -----------------------------------------------------
+
+app.use('/api/v1/church-documents', churchDocumentsRoutes)
+
+// -----------------------------------------------------
+// 7.21 Admin Church Documents Routes
+// -----------------------------------------------------
+
+app.use('/api/v1/admin/church-documents', adminChurchDocumentsRoutes)
 
 // -----------------------------------------------------
 // 8. Not Found Middleware
