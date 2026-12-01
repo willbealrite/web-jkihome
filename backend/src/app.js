@@ -33,6 +33,11 @@ import {
   adminGalleryRouter,
 } from './routes/gallery.routes.js'
 
+import {
+  publicRouter as announcementsRoutes,
+  adminRouter as adminAnnouncementsRoutes,
+} from './routes/announcements.routes.js'
+
 const app = express()
 
 // -----------------------------------------------------
@@ -174,6 +179,18 @@ app.use('/api/v1/gallery', publicGalleryRouter)
 // -----------------------------------------------------
 
 app.use('/api/v1/admin/gallery', adminGalleryRouter)
+
+// -----------------------------------------------------
+// 7.14 Public Announcements Routes
+// -----------------------------------------------------
+
+app.use('/api/v1/announcements', announcementsRoutes)
+
+// -----------------------------------------------------
+// 7.15 Admin Announcements Routes
+// -----------------------------------------------------
+
+app.use('/api/v1/admin/announcements', adminAnnouncementsRoutes)
 
 // -----------------------------------------------------
 // 8. Not Found Middleware
