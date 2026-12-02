@@ -1,26 +1,63 @@
 # Dokumentasi Frontend — JKI Home Church
 
-Dokumentasi konfigurasi dan pengembangan aplikasi frontend JKI Home Church Official Website.
+Dokumentasi konfigurasi, struktur, dan pengembangan frontend JKI Home Church Official Website.
 
 ## Teknologi
 
-- **React.js** — membangun antarmuka aplikasi.
-- **Vite** — development server dan proses build.
+- **React 19** — membangun antarmuka aplikasi.
+- **Vite 8** — development server dan production build.
 - **Tailwind CSS v4** — styling antarmuka.
-- **React Router** — navigasi dan pengelolaan halaman.
-- **ESLint** — pemeriksaan kualitas kode.
+- **React Router 8** — navigasi dan routing halaman.
+- **ESLint 10** — pemeriksaan kualitas kode.
+- **JavaScript ES Modules** — sistem module frontend.
 
 ## Struktur Folder
 
 ```text
 frontend/
 ├── public/
+│   └── images/
+│       └── jki-home-logo.jpg
 ├── src/
 │   ├── assets/
-│   ├── App.css
+│   ├── components/
+│   │   └── public/
+│   │       ├── Footer.jsx
+│   │       └── Navbar.jsx
+│   ├── data/
+│   │   ├── announcements.js
+│   │   ├── devotionals.js
+│   │   ├── gallery.js
+│   │   └── sermons.js
+│   ├── hooks/
+│   │   └── usePublicContent.js
+│   ├── layouts/
+│   │   └── PublicLayout.jsx
+│   ├── pages/
+│   │   ├── AboutPage.jsx
+│   │   ├── AnnouncementDetailPage.jsx
+│   │   ├── AnnouncementsPage.jsx
+│   │   ├── ContactPage.jsx
+│   │   ├── DevotionalDetailPage.jsx
+│   │   ├── DevotionalPage.jsx
+│   │   ├── DocumentsPage.jsx
+│   │   ├── GalleryDetailPage.jsx
+│   │   ├── GalleryPage.jsx
+│   │   ├── HomePage.jsx
+│   │   ├── PlaceholderPage.jsx
+│   │   ├── SermonDetailPage.jsx
+│   │   ├── SermonsPage.jsx
+│   │   └── ServicesPage.jsx
+│   ├── services/
+│   │   ├── api.js
+│   │   ├── endpoints.js
+│   │   └── publicContentService.js
 │   ├── App.jsx
+│   ├── App.css
 │   ├── index.css
 │   └── main.jsx
+├── .env.example
+├── .gitignore
 ├── eslint.config.js
 ├── index.html
 ├── package.json
@@ -28,21 +65,47 @@ frontend/
 └── vite.config.js
 ```
 
-## Instalasi
+## Persyaratan
 
 Pastikan Node.js dan npm sudah terpasang.
 
-Dari direktori utama proyek, masuk ke folder frontend:
+## Instalasi
+
+Dari direktori utama repository:
 
 ```bash
 cd frontend
-```
-
-Pasang dependency:
-
-```bash
 npm install
 ```
+
+## Konfigurasi Environment
+
+Frontend menggunakan environment variable berikut:
+
+| Variable | Keterangan | Contoh |
+| --- | --- | --- |
+| `VITE_API_BASE_URL` | Base URL backend API | `http://localhost:3000/api/v1` |
+
+Buat file `.env` di dalam folder `frontend` berdasarkan `.env.example`:
+
+```bash
+cp .env.example .env
+```
+
+Isi konfigurasi sesuai environment backend yang digunakan.
+
+Contoh:
+
+```env
+VITE_API_BASE_URL=http://localhost:3000/api/v1
+```
+
+Catatan:
+
+- File `.env` digunakan untuk konfigurasi lokal dan tidak boleh dimasukkan ke Git.
+- Semua variable yang menggunakan prefix `VITE_` dapat terekspos ke browser.
+- Jangan menyimpan password, secret key, access token, atau kredensial privat di environment variable frontend.
+- Setelah mengubah environment variable, restart development server.
 
 ## Menjalankan Aplikasi
 
@@ -54,9 +117,11 @@ npm run dev
 
 Buka alamat lokal yang ditampilkan Vite di terminal.
 
-## Pemeriksaan dan Build
+Pastikan backend API juga berjalan dan konfigurasi `VITE_API_BASE_URL` mengarah ke alamat backend yang benar.
 
-Memeriksa kualitas kode menggunakan ESLint:
+## Pemeriksaan dan Production Build
+
+Menjalankan ESLint:
 
 ```bash
 npm run lint
@@ -74,23 +139,40 @@ Menjalankan preview hasil build:
 npm run preview
 ```
 
-## Konfigurasi Saat Ini
+## Arsitektur Integrasi API
 
-Frontend telah memiliki konfigurasi awal berikut:
+Frontend menggunakan service layer untuk berkomunikasi dengan backend API.
 
-- React menggunakan StrictMode.
-- BrowserRouter digunakan untuk navigasi halaman.
-- Tailwind CSS v4 terintegrasi melalui plugin Vite.
-- ESLint digunakan untuk pemeriksaan kode.
-- Styling dasar menggunakan warna dan tipografi sesuai arah desain JKI Home Church.
+| File | Tanggung Jawab |
+| --- | --- |
+| `src/services/api.js` | HTTP request dan penanganan response API. |
+| `src/services/endpoints.js` | Centralized endpoint definitions. |
+| `src/services/publicContentService.js` | Fungsi pengambilan data konten publik. |
+| `src/hooks/usePublicContent.js` | Mengelola pengambilan dan state konten publik untuk halaman yang menggunakannya. |
+
+Base URL API dibaca melalui `VITE_API_BASE_URL`.
+
+Integrasi konten publik yang sudah dikerjakan mencakup:
+
+- Service Schedules
+- Devotionals
+- Sermons
+- Announcements
+- Gallery
+- Church Documents
+
+Data dari backend digunakan oleh halaman publik sesuai kebutuhan masing-masing halaman. Penanganan loading, error, dan empty state disediakan pada halaman yang relevan.
 
 ## Routing Halaman Publik
+
+Routing dikelola melalui `App.jsx` menggunakan React Router dan `PublicLayout`.
 
 | URL | Halaman |
 | --- | --- |
 | `/` | Home |
-| `/about` | About Us |
-| `/worship` | Worship Schedule |
+| `/about` | About |
+| `/services` | Services / Jadwal Ibadah |
+| `/worship` | Redirect ke Services |
 | `/devotional` | Daily Devotional |
 | `/devotional/:slug` | Detail Devotional |
 | `/sermons` | Sermons |
@@ -99,17 +181,48 @@ Frontend telah memiliki konfigurasi awal berikut:
 | `/gallery/:slug` | Detail Album |
 | `/announcements` | Announcements |
 | `/announcements/:slug` | Detail Announcement |
+| `/documents` | Church Documents |
 | `/contact` | Contact |
 
-Halaman tersebut saat ini masih menggunakan komponen placeholder sebagai fondasi pengujian routing. Pengembangan antarmuka final dilakukan pada tahap Frontend Development.
+Route yang tidak dikenal diarahkan ke halaman fallback.
 
-## Catatan
+## Komponen dan Layout
+
+- `PublicLayout.jsx` menyediakan layout utama halaman publik.
+- `Navbar.jsx` menyediakan navigasi website.
+- `Footer.jsx` menyediakan bagian footer website.
+- Folder `pages/` berisi halaman publik dan halaman detail berdasarkan slug.
+- Folder `components/` digunakan untuk komponen antarmuka yang dapat digunakan kembali.
+
+## Desain Antarmuka
+
+Frontend menggunakan pendekatan desain modern dan sinematik dengan karakter visual JKI Home Church:
+
+- Dominasi warna gelap dan charcoal.
+- Aksen warm white dan gold.
+- Tipografi dan tata letak yang konsisten.
+- Tampilan responsif untuk desktop, tablet, dan mobile.
+
+## Status Pengembangan
+
+### Website Publik
+
+Implementasi utama halaman publik telah selesai dan telah diintegrasikan dengan endpoint konten publik backend.
+
+### Admin Panel
+
+Admin Panel belum menjadi bagian dari implementasi frontend saat ini. Pengembangan Admin Panel, integrasi CRUD, pengelolaan media, dan pengaturan sistem menjadi tahap pengembangan berikutnya.
+
+## Catatan Pengembangan
 
 - Dependency dikelola menggunakan npm.
 - `package-lock.json` harus dipertahankan untuk konsistensi instalasi.
 - Folder `node_modules/` dan hasil build `dist/` tidak disertakan dalam Git.
-- Konfigurasi dan pengembangan frontend mengikuti spesifikasi proyek utama.
+- Jangan memasukkan file `.env` atau kredensial privat ke repository.
+- Perubahan frontend harus melewati pemeriksaan `npm run lint` dan `npm run build`.
+- Endpoint dan kontrak API harus mengikuti implementasi backend yang tersedia.
+- Dokumentasi ini khusus untuk aplikasi frontend di folder `frontend/`.
 
 ---
 
-Dokumentasi ini diperbarui mengikuti perkembangan implementasi frontend JKI Home Church.
+Dokumentasi ini diperbarui mengikuti implementasi website publik JKI Home Church.
