@@ -45,15 +45,18 @@ async function safeRollback(client) {
 // ACTIVITY LOG
 // ==================================================
 
-async function writeActivityLog(client, {
-  adminId,
-  action,
-  entityId,
-  description,
-  metadata = {},
-  ipAddress,
-  userAgent,
-}) {
+async function writeActivityLog(
+  client,
+  {
+    adminId,
+    action,
+    entityId,
+    description,
+    metadata = {},
+    ipAddress,
+    userAgent,
+  },
+) {
   await client.query(
     `
       INSERT INTO public.admin_activity_logs (
@@ -96,6 +99,8 @@ export async function getPublicSermons() {
         id,
         title,
         slug,
+        description,
+        bible_verse,
         youtube_video_id,
         preached_at,
         published_at,
@@ -108,6 +113,40 @@ export async function getPublicSermons() {
   )
 
   return result.rows
+}
+
+// ==================================================
+// PUBLIC SERMON DETAIL
+// GET /api/v1/sermons/:slug
+// ==================================================
+
+export async function getPublicSermonBySlug(slug) {
+  const result = await pool.query(
+    `
+      SELECT
+        id,
+        title,
+        slug,
+        description,
+        bible_verse,
+        youtube_video_id,
+        preached_at,
+        published_at,
+        created_at
+      FROM public.sermons
+      WHERE slug = $1
+        AND status = 'PUBLISHED'
+        AND published_at IS NOT NULL
+      LIMIT 1
+    `,
+    [slug],
+  )
+
+  if (result.rowCount === 0) {
+    throw createError('Sermon tidak ditemukan.', 404)
+  }
+
+  return result.rows[0]
 }
 
 // ==================================================
@@ -161,9 +200,7 @@ export async function createSermon(body, req) {
         attempt === 1 ? '' : String(attempt),
       )
 
-      await client.query(
-        'SAVEPOINT sermon_insert_attempt',
-      )
+      await client.query('SAVEPOINT sermon_insert_attempt')
 
       try {
         const result = await client.query(
@@ -282,8 +319,6 @@ export async function deleteSermon(id, req) {
 
     const sermon = existingResult.rows[0]
 
-    // Remove speaker relations first because the FK
-    // uses ON DELETE RESTRICT.
     await client.query(
       `
         DELETE FROM public.sermon_speakers

@@ -1,17 +1,13 @@
-// ==================================================
-// Sermons Controller
-// ==================================================
-
 import {
   getPublicSermons,
+  getPublicSermonBySlug,
   getAdminSermons,
   createSermon,
   deleteSermon,
 } from '../services/sermons.service.js'
 
 // ==================================================
-// 1. PUBLIC SERMONS
-// GET /api/v1/sermons
+// PUBLIC SERMONS
 // ==================================================
 
 async function getPublicSermonsController(req, res, next) {
@@ -29,8 +25,25 @@ async function getPublicSermonsController(req, res, next) {
 }
 
 // ==================================================
-// 2. ADMIN SERMONS
-// GET /api/v1/admin/sermons
+// PUBLIC SERMON DETAIL
+// ==================================================
+
+async function getPublicSermonDetailController(req, res, next) {
+  try {
+    const sermon = await getPublicSermonBySlug(req.params.slug)
+
+    return res.status(200).json({
+      status: 'success',
+      message: 'Detail sermon berhasil diambil.',
+      data: sermon,
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+// ==================================================
+// ADMIN SERMONS
 // ==================================================
 
 async function getAdminSermonsController(req, res, next) {
@@ -48,8 +61,7 @@ async function getAdminSermonsController(req, res, next) {
 }
 
 // ==================================================
-// 3. CREATE SERMON
-// POST /api/v1/admin/sermons
+// CREATE SERMON
 // ==================================================
 
 async function createSermonController(req, res, next) {
@@ -67,8 +79,7 @@ async function createSermonController(req, res, next) {
 }
 
 // ==================================================
-// 4. DELETE SERMON
-// DELETE /api/v1/admin/sermons/:id
+// DELETE SERMON
 // ==================================================
 
 async function deleteSermonController(req, res, next) {
@@ -85,12 +96,9 @@ async function deleteSermonController(req, res, next) {
   }
 }
 
-// ==================================================
-// EXPORTS
-// ==================================================
-
 export {
   getPublicSermonsController,
+  getPublicSermonDetailController,
   getAdminSermonsController,
   createSermonController,
   deleteSermonController,

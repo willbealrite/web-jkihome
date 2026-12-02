@@ -13,6 +13,7 @@ import {
 
 import {
   getPublicSermonsController,
+  getPublicSermonDetailController,
   getAdminSermonsController,
   createSermonController,
   deleteSermonController,
@@ -25,6 +26,7 @@ import {
 const publicRouter = Router()
 
 publicRouter.get('/', getPublicSermonsController)
+publicRouter.get('/:slug', getPublicSermonDetailController)
 
 // ==================================================
 // ADMIN ROUTER
@@ -47,9 +49,5 @@ adminRouter.delete(
   validateDeleteSermon,
   deleteSermonController,
 )
-
-// ==================================================
-// EXPORTS
-// ==================================================
 
 export { publicRouter, adminRouter }
