@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
+import { useLayoutEffect } from 'react'
 import PublicLayout from './layouts/PublicLayout'
 import AdminLoginPage from './pages/admin/AdminLoginPage'
 import AdminLayout from './layouts/AdminLayout'
@@ -30,9 +31,22 @@ import DocumentsPage from './pages/DocumentsPage'
 import OfferingPage from './pages/OfferingPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 
+function ScrollToTop() {
+  const { pathname } = useLocation()
+
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    document.documentElement.scrollTop = 0
+    document.body.scrollTop = 0
+  }, [pathname])
+
+  return null
+}
+
 function App() {
   return (
     <AdminAuthProvider>
+      <ScrollToTop />
       <Routes>
       <Route path="admin/login" element={<AdminLoginPage />} />
 

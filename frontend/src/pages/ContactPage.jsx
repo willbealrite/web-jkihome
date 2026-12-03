@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { demoVisuals } from '../assets/jki_home_demo_visuals'
 
 const visitInformation = [
   {
@@ -26,6 +27,13 @@ function ContactPage() {
     <>
       {/* HERO */}
       <section className="relative isolate overflow-hidden bg-black">
+        <img
+          src={demoVisuals.about}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 -z-20 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-black/75" />
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_40%,rgba(197,164,109,0.16),transparent_45%)]" />
 
         <div className="container-shell py-24 sm:py-32">
@@ -125,7 +133,7 @@ function ContactPage() {
             </address>
 
             <a
-              href="https://www.google.com/maps/search/?api=1&query=Ruko+Sentra+Niaga+Blok+SN+5.10+36+Harapan+Indah+Bekasi"
+              href="https://maps.app.goo.gl/bC5jsj5u21ebcphy5"
               target="_blank"
               rel="noreferrer"
               className="btn btn-outline mt-8"

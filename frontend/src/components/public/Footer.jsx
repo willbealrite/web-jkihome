@@ -3,13 +3,14 @@ import { usePublicContent } from '../../hooks/usePublicContent'
 
 const navigation = [
   { label: 'Home', to: '/' },
-  { label: 'About Us', to: '/about' },
+  { label: 'About', to: '/about' },
   { label: 'Services', to: '/services' },
   { label: 'Devotional', to: '/devotional' },
   { label: 'Sermons', to: '/sermons' },
   { label: 'Gallery', to: '/gallery' },
-  { label: 'Church Documents', to: '/documents' },
+  { label: 'Documents', to: '/documents' },
   { label: 'Offering', to: '/offering' },
+  { label: 'Announcements', to: '/announcements' },
   { label: 'Contact', to: '/contact' },
 ]
 
@@ -37,7 +38,6 @@ function Footer() {
   const annualTheme =
     currentTheme?.annualTheme?.title || 'THE YEAR OF PREPARATION'
 
-  const [brandLead, ...brandRest] = churchName.split(' ')
 
   return (
     <footer className="border-t border-white/10 bg-charcoal">
@@ -45,27 +45,80 @@ function Footer() {
 
         {/* Church Identity */}
         <div className="lg:col-span-2">
-          <Link to="/" className="inline-flex items-center gap-3">
+          <Link to="/" className="inline-flex items-center gap-4">
             <img
               src="/images/jki-home-logo.jpg"
               alt={`Logo ${churchName}`}
-              className="h-14 w-14 shrink-0 object-contain"
+              className="h-16 w-16 shrink-0 rounded-full object-cover"
             />
 
-            <span className="flex flex-col leading-none">
-              <span className="font-heading text-2xl font-extrabold tracking-[0.12em] text-warm-white">
-                {brandLead}
-              </span>
-
-              <span className="mt-1 font-heading text-sm font-semibold text-gold">
-                {brandRest.join(' ')}
-              </span>
+            <span className="whitespace-nowrap font-heading text-xl font-bold tracking-wide text-warm-white">
+              {churchName}
             </span>
           </Link>
 
           <p className="mt-5 max-w-md text-sm leading-7 text-silver">
             {description}
           </p>
+
+          {/* Social Media */}
+          <div className="mt-7">
+            <h2 className="font-heading text-sm font-bold text-warm-white">
+              Follow Our Community
+            </h2>
+
+            <div className="mt-4 flex items-center gap-3">
+              <a
+                href="https://www.instagram.com/jki.homechurch"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram JKI Home Church"
+                className="text-warm-white transition-all duration-200 hover:scale-110 hover:text-gold"
+              >
+                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none" />
+                </svg>
+              </a>
+
+              <a
+                href="https://www.youtube.com/@jkihomechurchjkt"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube JKI Home Church"
+                className="text-warm-white transition-all duration-200 hover:scale-110 hover:text-gold"
+              >
+                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true">
+                  <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.2 3.6-6.2 3.6Z" />
+                </svg>
+              </a>
+
+              <a
+                href="https://www.tiktok.com/@jkihomechurch"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok JKI Home Church"
+                className="text-warm-white transition-all duration-200 hover:scale-110 hover:text-gold"
+              >
+                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true">
+                  <path d="M19.6 7.2a6.8 6.8 0 0 1-4.1-1.4v9.1a6.1 6.1 0 1 1-5.3-6.1v3.2a2.9 2.9 0 1 0 2.1 2.8V2h3.2c.2 2.1 1.8 3.8 4.1 4.1v1.1Z" />
+                </svg>
+              </a>
+
+              <a
+                href="https://www.facebook.com/share/1EWoZeJzCi/?mibextid=wwXIfr"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook JKI Home Church"
+                className="text-warm-white transition-all duration-200 hover:scale-110 hover:text-gold"
+              >
+                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true">
+                  <path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8h3.4Z" />
+                </svg>
+              </a>
+            </div>
+          </div>
         </div>
 
         {/* Navigation */}
@@ -79,7 +132,7 @@ function Footer() {
               <li key={item.to}>
                 <Link
                   to={item.to}
-                  className="text-sm text-silver transition hover:text-gold"
+                  className="inline-flex text-sm text-silver transition-all duration-200 hover:translate-x-1 hover:text-gold active:scale-[0.98]"
                 >
                   {item.label}
                 </Link>

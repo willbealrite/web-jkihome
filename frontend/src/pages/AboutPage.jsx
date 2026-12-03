@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { demoVisuals } from '../assets/jki_home_demo_visuals'
 
 const values = [
   {
@@ -32,6 +33,13 @@ function AboutPage() {
     <>
       {/* ABOUT HERO */}
       <section className="relative isolate overflow-hidden bg-black">
+        <img
+          src={demoVisuals.about}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 -z-20 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-black/75" />
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_40%,rgba(197,164,109,0.13),transparent_45%)]" />
 
         <div className="container-shell py-24 sm:py-32">

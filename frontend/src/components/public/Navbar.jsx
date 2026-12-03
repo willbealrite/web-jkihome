@@ -18,8 +18,10 @@ function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   const linkClass = ({ isActive }) =>
-    `text-sm font-medium transition-colors duration-200 ${
-      isActive ? 'text-gold' : 'text-warm-gray hover:text-gold'
+    `rounded-md px-2.5 py-2 text-sm transition-all duration-200 active:scale-95 ${
+      isActive
+        ? 'bg-gold/25 font-semibold text-gold shadow-[inset_0_0_0_1px_rgba(212,175,55,0.18)]'
+        : 'font-medium text-warm-gray hover:bg-gold/15 hover:text-gold hover:shadow-[inset_0_0_0_1px_rgba(212,175,55,0.12)]'
     }`
 
   return (
@@ -35,16 +37,11 @@ function Navbar() {
           <img
             src="/images/jki-home-logo.jpg"
             alt="Logo JKI Home Church"
-            className="h-12 w-12 shrink-0 object-contain"
+            className="h-14 w-14 shrink-0 rounded-full object-cover"
           />
 
-          <span className="flex flex-col leading-none">
-            <span className="font-heading text-xl font-extrabold tracking-[0.12em] text-warm-white">
-              JKI
-            </span>
-            <span className="mt-1 font-heading text-sm font-semibold tracking-wide text-gold">
-              Home Church
-            </span>
+          <span className="whitespace-nowrap font-heading text-lg font-bold tracking-wide text-warm-white">
+            JKI Home Church
           </span>
         </Link>
 
@@ -101,8 +98,10 @@ function Navbar() {
                 end={item.to === '/'}
                 onClick={() => setMenuOpen(false)}
                 className={({ isActive }) =>
-                  `border-b border-white/10 py-4 text-sm font-medium transition-colors ${
-                    isActive ? 'text-gold' : 'text-warm-gray hover:text-gold'
+                  `border-b border-white/10 py-4 pl-3 text-sm transition-all duration-200 active:scale-[0.99] ${
+                    isActive
+                      ? 'bg-gold/25 font-semibold text-gold'
+                      : 'font-medium text-warm-gray hover:bg-gold/15 hover:pl-5 hover:text-gold'
                   }`
                 }
               >

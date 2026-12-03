@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { usePublicContent } from '../hooks/usePublicContent'
+import { demoVisuals } from '../assets/jki_home_demo_visuals'
 
 function formatSermonDate(date) {
   if (!date) return ''
@@ -49,7 +50,7 @@ function HomePage() {
 
   const heroCtaText = hero.cta?.text || 'Discover Our Church'
   const heroCtaUrl = hero.cta?.url || '/about'
-  const heroBackground = hero.backgroundImage
+  const heroBackground = hero.backgroundImage || demoVisuals.homeWide
 
   const isExternalHeroCta = /^https?:\/\//i.test(heroCtaUrl)
 
@@ -159,7 +160,7 @@ function HomePage() {
 
               <Link
                 to="/about"
-                className="mt-7 inline-flex items-center gap-3 text-sm font-semibold text-gold transition hover:gap-5"
+                className="-mx-2 inline-flex shrink-0 origin-left items-center gap-3 rounded-md px-2 py-1 text-sm font-semibold text-gold transition-all duration-300 hover:-translate-x-1 hover:bg-gold/10 hover:text-warm-white hover:shadow-[0_0_18px_rgba(197,164,109,0.12)]"
               >
                 Get to Know Us <span aria-hidden="true">→</span>
               </Link>
@@ -187,7 +188,7 @@ function HomePage() {
 
             <Link
               to="/services"
-              className="inline-flex shrink-0 items-center gap-3 text-sm font-semibold text-gold transition hover:gap-5"
+              className="-mx-2 inline-flex shrink-0 origin-left items-center gap-3 rounded-md px-2 py-1 text-sm font-semibold text-gold transition-all duration-300 hover:-translate-x-1 hover:bg-gold/10 hover:text-warm-white hover:shadow-[0_0_18px_rgba(197,164,109,0.12)]"
             >
               View All Services <span aria-hidden="true">→</span>
             </Link>
@@ -241,7 +242,7 @@ function HomePage() {
 
             <Link
               to="/devotional"
-              className="inline-flex shrink-0 items-center gap-3 text-sm font-semibold text-gold transition hover:gap-5"
+              className="-mx-2 inline-flex shrink-0 origin-left items-center gap-3 rounded-md px-2 py-1 text-sm font-semibold text-gold transition-all duration-300 hover:-translate-x-1 hover:bg-gold/10 hover:text-warm-white hover:shadow-[0_0_18px_rgba(197,164,109,0.12)]"
             >
               View All Devotionals <span aria-hidden="true">→</span>
             </Link>
@@ -333,7 +334,7 @@ function HomePage() {
 
               <Link
                 to="/sermons"
-                className="inline-flex shrink-0 items-center gap-3 text-sm font-semibold text-gold transition hover:gap-5"
+                className="-mx-2 inline-flex shrink-0 origin-left items-center gap-3 rounded-md px-2 py-1 text-sm font-semibold text-gold transition-all duration-300 hover:-translate-x-1 hover:bg-gold/10 hover:text-warm-white hover:shadow-[0_0_18px_rgba(197,164,109,0.12)]"
               >
                 View All Sermons <span aria-hidden="true">→</span>
               </Link>
@@ -426,7 +427,7 @@ function HomePage() {
 
               <Link
                 to="/announcements"
-                className="inline-flex shrink-0 items-center gap-3 text-sm font-semibold text-gold transition hover:gap-5"
+                className="-mx-2 inline-flex shrink-0 origin-left items-center gap-3 rounded-md px-2 py-1 text-sm font-semibold text-gold transition-all duration-300 hover:-translate-x-1 hover:bg-gold/10 hover:text-warm-white hover:shadow-[0_0_18px_rgba(197,164,109,0.12)]"
               >
                 View All Announcements
                 <span aria-hidden="true">→</span>
@@ -513,7 +514,7 @@ function HomePage() {
 
             <Link
               to="/gallery"
-              className="inline-flex shrink-0 items-center gap-3 text-sm font-semibold text-gold transition hover:gap-5"
+              className="-mx-2 inline-flex shrink-0 origin-left items-center gap-3 rounded-md px-2 py-1 text-sm font-semibold text-gold transition-all duration-300 hover:-translate-x-1 hover:bg-gold/10 hover:text-warm-white hover:shadow-[0_0_18px_rgba(197,164,109,0.12)]"
             >
               Explore Gallery
               <span aria-hidden="true">→</span>

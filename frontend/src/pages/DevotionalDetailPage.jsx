@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { demoVisuals } from '../assets/jki_home_demo_visuals'
 import { Link, useParams } from 'react-router'
 import { getDevotionalBySlug } from '../services/publicContentService'
 
@@ -99,6 +100,13 @@ function DevotionalDetailPage() {
     <>
       {/* ARTICLE HEADER */}
       <section className="relative isolate overflow-hidden bg-black">
+        <img
+          src={demoVisuals.devotional}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 -z-20 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-black/75" />
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_40%,rgba(197,164,109,0.15),transparent_45%)]" />
 
         <div className="container-shell py-20 sm:py-28">

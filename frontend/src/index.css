@@ -220,3 +220,18 @@ select:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Consistent homepage CTA link interaction */
+.home-cta-link {
+  @apply -mx-2 inline-flex shrink-0 origin-left items-center gap-3 rounded-md px-2 py-1 text-sm font-semibold text-gold transition-all duration-300;
+}
+
+.home-cta-link:hover {
+  @apply scale-[0.98] gap-5 bg-gold/10 text-warm-white;
+  box-shadow: 0 0 18px rgba(197, 164, 109, 0.12);
+}
+
+.home-cta-link:focus-visible {
+  @apply outline outline-2 outline-gold outline-offset-4;
+}

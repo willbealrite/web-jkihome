@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { demoVisuals } from '../assets/jki_home_demo_visuals'
 import { Link } from 'react-router'
 import { getAnnouncements } from '../services/publicContentService'
 
@@ -58,6 +59,13 @@ function AnnouncementsPage() {
     <>
       {/* HERO */}
       <section className="relative isolate overflow-hidden bg-black">
+        <img
+          src={demoVisuals.announcements}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 -z-20 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-black/75" />
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_40%,rgba(197,164,109,0.16),transparent_45%)]" />
 
         <div className="container-shell py-24 sm:py-32">
@@ -119,7 +127,7 @@ function AnnouncementsPage() {
                       src={item.image_url}
                       alt={item.image_alt_text || item.title}
                       loading="lazy"
-                      className="mb-7 aspect-video w-full rounded-lg object-cover"
+                      className="mb-7 h-auto max-h-[70vh] w-full rounded-lg bg-black/30 object-contain"
                     />
                   )}
 
