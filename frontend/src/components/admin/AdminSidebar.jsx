@@ -135,6 +135,19 @@ function AdminSidebar() {
                     >
                       {item}
                     </NavLink>
+                  ) : item === 'Gallery' ? (
+                    <NavLink
+                      to="/admin/gallery"
+                      className={({ isActive }) =>
+                        `block rounded-md px-3 py-2.5 text-sm transition ${
+                          isActive
+                            ? 'bg-gold/10 font-semibold text-gold'
+                            : 'text-silver hover:bg-white/5 hover:text-warm-white'
+                        }`
+                      }
+                    >
+                      {item}
+                    </NavLink>
                   ) : item === 'Profile' ? (
                     <NavLink
                       to="/admin/profile"

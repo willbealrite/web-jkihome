@@ -95,6 +95,119 @@ async function writeActivityLog(client, {
 }
 
 // ==================================================
+// ADMIN GALLERY PHOTOS
+// ==================================================
+
+export async function getAdminGalleryPhotos({
+  page = 1,
+  limit = 24,
+  search = '',
+  scope = 'all',
+} = {}) {
+  const safePage = Math.max(1, Number.parseInt(page, 10) || 1)
+  const safeLimit = Math.min(
+    100,
+    Math.max(1, Number.parseInt(limit, 10) || 24),
+  )
+
+  if (!['all', 'unassigned'].includes(scope)) {
+    throw createError('Scope Gallery Photos tidak valid.')
+  }
+
+  const values = ['IMAGE', 'ACTIVE']
+  const conditions = [
+    'media.resource_type = $1',
+    'media.status = $2',
+  ]
+
+  if (search.trim()) {
+    values.push(`%${search.trim()}%`)
+    conditions.push(
+      `(media.file_name ILIKE $${values.length}
+        OR media.alt_text ILIKE $${values.length})`,
+    )
+  }
+
+  if (scope === 'unassigned') {
+    conditions.push(`
+      NOT EXISTS (
+        SELECT 1
+        FROM public.gallery_photos AS assigned_photo
+        WHERE assigned_photo.media_id = media.id
+      )
+    `)
+  }
+
+  const whereClause = conditions.join(' AND ')
+
+  const countResult = await pool.query(
+    `
+      SELECT COUNT(*) AS total_items
+      FROM public.media AS media
+      WHERE ${whereClause}
+    `,
+    values,
+  )
+
+  const totalItems = Number(countResult.rows[0].total_items)
+  const offset = (safePage - 1) * safeLimit
+  const listValues = [...values, safeLimit, offset]
+
+  const result = await pool.query(
+    `
+      SELECT
+        media.id,
+        media.file_name,
+        media.asset_url,
+        media.width,
+        media.height,
+        media.format,
+        media.file_size,
+        media.alt_text,
+        media.status,
+        media.created_at,
+        COALESCE(album_data.album_count, 0)::int AS album_count,
+        COALESCE(
+          album_data.gallery_albums,
+          '[]'::json
+        ) AS gallery_albums,
+        COALESCE(album_data.album_count, 0) = 0 AS is_unassigned
+      FROM public.media AS media
+      LEFT JOIN LATERAL (
+        SELECT
+          COUNT(*) AS album_count,
+          JSON_AGG(
+            JSON_BUILD_OBJECT(
+              'id', album.id,
+              'title', album.title
+            )
+            ORDER BY album.title
+          ) AS gallery_albums
+        FROM public.gallery_photos AS photo
+        JOIN public.gallery_albums AS album
+          ON album.id = photo.album_id
+        WHERE photo.media_id = media.id
+      ) AS album_data ON TRUE
+      WHERE ${whereClause}
+      ORDER BY media.created_at DESC, media.id DESC
+      LIMIT $${listValues.length - 1}
+      OFFSET $${listValues.length}
+    `,
+    listValues,
+  )
+
+  return {
+    items: result.rows,
+    pagination: {
+      page: safePage,
+      limit: safeLimit,
+      total_items: totalItems,
+      total_pages: Math.ceil(totalItems / safeLimit),
+    },
+  }
+}
+
+// ==================================================
 // CATEGORIES
 // ==================================================
 

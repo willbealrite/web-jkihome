@@ -44,6 +44,8 @@ export const ENDPOINTS = {
     public: '/gallery',
     adminCategories: `${ADMIN}/gallery/categories`,
     adminAlbums: `${ADMIN}/gallery/albums`,
+    adminPhotos: `${ADMIN}/gallery/photos`,
+    adminUnassignedPhotos: `${ADMIN}/gallery/photos/unassigned`,
   },
 
   announcements: {

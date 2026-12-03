@@ -80,6 +80,8 @@ async function requestMediaDeletionController(req, res, next) {
       adminId: req.admin.id,
       ipAddress: req.ip,
       userAgent: req.get('user-agent') || null,
+      removeGalleryReferences:
+        req.body?.remove_gallery_references === true,
     })
 
     return res.status(202).json({

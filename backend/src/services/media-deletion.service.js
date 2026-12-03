@@ -77,11 +77,27 @@ export async function requestMediaDeletion({
   adminId,
   ipAddress = null,
   userAgent = null,
+  removeGalleryReferences = false,
 }) {
   const client = await pool.connect()
 
   try {
     await client.query('BEGIN')
+
+    if (removeGalleryReferences) {
+      await client.query(
+        `
+          SELECT ga.id
+          FROM public.gallery_albums AS ga
+          JOIN public.gallery_photos AS gp
+            ON gp.album_id = ga.id
+          WHERE gp.media_id = $1
+          ORDER BY ga.id
+          FOR UPDATE OF ga
+        `,
+        [mediaId],
+      )
+    }
 
     const mediaResult = await client.query(
       `
@@ -107,6 +123,48 @@ export async function requestMediaDeletion({
       )
       error.statusCode = 409
       throw error
+    }
+
+    let removedGalleryAlbums = []
+
+    if (removeGalleryReferences) {
+      const albumResult = await client.query(
+        `
+          SELECT DISTINCT ga.id, ga.title
+          FROM public.gallery_albums AS ga
+          JOIN public.gallery_photos AS gp
+            ON gp.album_id = ga.id
+          WHERE gp.media_id = $1
+          ORDER BY ga.title
+        `,
+        [mediaId],
+      )
+
+      removedGalleryAlbums = albumResult.rows
+
+      await client.query(
+        `
+          UPDATE public.gallery_albums AS ga
+          SET cover_photo_id = NULL,
+              updated_at = NOW()
+          WHERE EXISTS (
+            SELECT 1
+            FROM public.gallery_photos AS gp
+            WHERE gp.album_id = ga.id
+              AND gp.media_id = $1
+              AND gp.id = ga.cover_photo_id
+          )
+        `,
+        [mediaId],
+      )
+
+      await client.query(
+        `
+          DELETE FROM public.gallery_photos
+          WHERE media_id = $1
+        `,
+        [mediaId],
+      )
     }
 
     const references = await getMediaReferences(client, mediaId)
@@ -167,6 +225,7 @@ export async function requestMediaDeletion({
         mediaId,
         JSON.stringify({
           file_name: media.file_name,
+          removed_gallery_albums: removedGalleryAlbums,
         }),
         ipAddress,
         userAgent,
@@ -178,6 +237,7 @@ export async function requestMediaDeletion({
     return {
       id: mediaId,
       status: 'DELETE_PENDING',
+      removed_gallery_albums: removedGalleryAlbums,
     }
   } catch (error) {
     await client.query('ROLLBACK')
@@ -615,7 +675,24 @@ export async function getMediaDetail(mediaId) {
     throw error
   }
 
-  return result.rows[0]
+  const albumResult = await pool.query(
+    `
+      SELECT DISTINCT
+        ga.id,
+        ga.title
+      FROM public.gallery_albums AS ga
+      JOIN public.gallery_photos AS gp
+        ON gp.album_id = ga.id
+      WHERE gp.media_id = $1
+      ORDER BY ga.title
+    `,
+    [mediaId],
+  )
+
+  return {
+    ...result.rows[0],
+    gallery_albums: albumResult.rows,
+  }
 }
 
 // -----------------------------------------------------

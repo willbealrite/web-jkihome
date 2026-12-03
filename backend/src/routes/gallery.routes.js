@@ -25,6 +25,12 @@ const adminRouter = express.Router();
 adminRouter.use(authenticateAdmin);
 
 adminRouter.get('/categories', galleryController.getGalleryCategories);
+adminRouter.get('/photos/unassigned', (req, res, next) => {
+  req.query.scope = 'unassigned';
+  galleryController.getAdminGalleryPhotos(req, res, next);
+});
+
+adminRouter.get('/photos', galleryController.getAdminGalleryPhotos);
 adminRouter.get('/albums', galleryController.getAdminGalleryAlbums);
 adminRouter.get(
   '/albums/:id',

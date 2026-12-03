@@ -27,6 +27,15 @@ export const getPublicGalleryAlbumBySlug = async (req, res, next) => {
   }
 };
 
+export const getAdminGalleryPhotos = async (req, res, next) => {
+  try {
+    const data = await galleryService.getAdminGalleryPhotos(req.query)
+    res.status(200).json({ success: true, data })
+  } catch (error) {
+    next(error)
+  }
+}
+
 export const getAdminGalleryAlbums = async (req, res, next) => {
   try {
     const data = await galleryService.getAdminGalleryAlbums(req.query);
