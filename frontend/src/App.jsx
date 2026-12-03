@@ -13,6 +13,7 @@ import AnnouncementsPage from './pages/AnnouncementsPage'
 import AnnouncementDetailPage from './pages/AnnouncementDetailPage'
 import ContactPage from './pages/ContactPage'
 import DocumentsPage from './pages/DocumentsPage'
+import OfferingPage from './pages/OfferingPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 
 function App() {
@@ -45,6 +46,7 @@ function App() {
 
         <Route path="contact" element={<ContactPage />} />
         <Route path="documents" element={<DocumentsPage />} />
+        <Route path="offering" element={<OfferingPage />} />
 
         <Route
           path="worship"

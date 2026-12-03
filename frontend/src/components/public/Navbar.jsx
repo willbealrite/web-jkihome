@@ -9,6 +9,7 @@ const navigation = [
   { label: 'Sermons', to: '/sermons' },
   { label: 'Gallery', to: '/gallery' },
   { label: 'Documents', to: '/documents' },
+  { label: 'Offering', to: '/offering' },
   { label: 'Announcements', to: '/announcements' },
   { label: 'Contact', to: '/contact' },
 ]
