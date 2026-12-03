@@ -3,6 +3,7 @@ import {
   getThemeById,
   createTheme,
   updateTheme,
+  deleteTheme,
 } from '../services/admin-theme.service.js'
 
 function handleError(error, res, next) {
@@ -96,6 +97,25 @@ export async function updateThemeHandler(req, res, next) {
     return res.status(200).json({
       status: 'success',
       message: 'Tema berhasil diperbarui.',
+      data: theme,
+    })
+  } catch (error) {
+    return handleError(error, res, next)
+  }
+}
+
+
+export async function deleteThemeHandler(req, res, next) {
+  try {
+    const theme = await deleteTheme(
+      req.params.type,
+      req.params.id,
+      req,
+    )
+
+    return res.status(200).json({
+      status: 'success',
+      message: 'Tema berhasil dihapus.',
       data: theme,
     })
   } catch (error) {

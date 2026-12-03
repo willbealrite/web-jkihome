@@ -1,5 +1,17 @@
 import { Navigate, Route, Routes } from 'react-router'
 import PublicLayout from './layouts/PublicLayout'
+import AdminLoginPage from './pages/admin/AdminLoginPage'
+import AdminLayout from './layouts/AdminLayout'
+import AdminDashboardPage from './pages/admin/AdminDashboardPage'
+import AdminProfilePage from './pages/admin/AdminProfilePage'
+import AdminSecurityPage from './pages/admin/AdminSecurityPage'
+import AdminThemesPage from './pages/admin/AdminThemesPage'
+import AdminDevotionalsPage from './pages/admin/AdminDevotionalsPage'
+import AdminSpeakersFlyersPage from './pages/admin/AdminSpeakersFlyersPage'
+import AdminServiceSchedulesPage from './pages/admin/AdminServiceSchedulesPage'
+import AdminSermonsPage from './pages/admin/AdminSermonsPage'
+import ProtectedAdminRoute from './components/admin/ProtectedAdminRoute'
+import { AdminAuthProvider } from './contexts/AdminAuthContext.jsx'
 import HomePage from './pages/HomePage'
 import AboutPage from './pages/AboutPage'
 import ServicesPage from './pages/ServicesPage'
@@ -18,7 +30,23 @@ import PlaceholderPage from './pages/PlaceholderPage'
 
 function App() {
   return (
-    <Routes>
+    <AdminAuthProvider>
+      <Routes>
+      <Route path="admin/login" element={<AdminLoginPage />} />
+
+      <Route element={<ProtectedAdminRoute />}>
+        <Route path="admin" element={<AdminLayout />}>
+          <Route index element={<AdminDashboardPage />} />
+          <Route path="profile" element={<AdminProfilePage />} />
+          <Route path="security" element={<AdminSecurityPage />} />
+          <Route path="themes" element={<AdminThemesPage />} />
+          <Route path="devotionals" element={<AdminDevotionalsPage />} />
+          <Route path="speaker-flyers" element={<AdminSpeakersFlyersPage />} />
+          <Route path="service-schedules" element={<AdminServiceSchedulesPage />} />
+          <Route path="sermons" element={<AdminSermonsPage />} />
+        </Route>
+      </Route>
+
       <Route element={<PublicLayout />}>
         <Route index element={<HomePage />} />
 
@@ -58,7 +86,8 @@ function App() {
           element={<PlaceholderPage title="404 - Page Not Found" />}
         />
       </Route>
-    </Routes>
+      </Routes>
+    </AdminAuthProvider>
   )
 }
 

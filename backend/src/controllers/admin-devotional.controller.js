@@ -2,7 +2,8 @@ import {
   getAdminDevotionals,
   getAdminDevotionalById,
   createAdminDevotional,
-  updateAdminDevotional
+  updateAdminDevotional,
+  deleteAdminDevotional
 } from '../services/admin-devotional.service.js'
 
 // ==================================================
@@ -75,6 +76,25 @@ export async function updateAdminDevotionalController(req, res, next) {
     return res.status(200).json({
       status: 'success',
       message: 'Devotional berhasil diperbarui.',
+      data: devotional
+    })
+  } catch (error) {
+    return next(error)
+  }
+}
+
+
+// ==================================================
+// 5. DELETE ADMIN DEVOTIONAL
+// ==================================================
+
+export async function deleteAdminDevotionalController(req, res, next) {
+  try {
+    const devotional = await deleteAdminDevotional(req.params.id, req)
+
+    return res.status(200).json({
+      status: 'success',
+      message: 'Devotional berhasil dihapus.',
       data: devotional
     })
   } catch (error) {

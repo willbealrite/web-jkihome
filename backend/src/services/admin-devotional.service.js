@@ -909,3 +909,76 @@ export async function updateAdminDevotional(id, body, req) {
     client.release()
   }
 }
+
+
+// -----------------------------------------------------
+// 7. DELETE ADMIN DEVOTIONAL
+// -----------------------------------------------------
+
+export async function deleteAdminDevotional(id, req) {
+  validateUUID(id, 'id')
+
+  const metadata = getRequestMetadata(req)
+  const client = await pool.connect()
+
+  try {
+    await client.query('BEGIN')
+
+    const result = await client.query(
+      `
+        SELECT id, title, date, status
+        FROM public.devotionals
+        WHERE id = $1
+        FOR UPDATE
+      `,
+      [id],
+    )
+
+    if (result.rowCount === 0) {
+      throw createError('Devotional tidak ditemukan.', 404)
+    }
+
+    const current = result.rows[0]
+
+    if (!['DRAFT', 'SCHEDULED'].includes(current.status)) {
+      throw createError(
+        `Devotional dengan status ${current.status} tidak dapat dihapus.`,
+        409,
+      )
+    }
+
+    await client.query(
+      `
+        DELETE FROM public.devotionals
+        WHERE id = $1
+      `,
+      [id],
+    )
+
+    await writeActivityLog(client, {
+      ...metadata,
+      action: 'DEVOTIONAL_DELETED',
+      entityId: id,
+      description: `Menghapus devotional "${current.title}".`,
+      metadata: {
+        title: current.title,
+        date: current.date,
+        previous_status: current.status,
+      },
+    })
+
+    await client.query('COMMIT')
+
+    return {
+      id: current.id,
+      title: current.title,
+      date: current.date,
+      status: current.status,
+    }
+  } catch (error) {
+    await client.query('ROLLBACK')
+    throw handleDatabaseError(error)
+  } finally {
+    client.release()
+  }
+}

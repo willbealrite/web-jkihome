@@ -371,3 +371,92 @@ export async function updateTheme(type, id, data, req) {
     client.release()
   }
 }
+
+
+export async function deleteTheme(type, id, req) {
+  const config = getConfig(type)
+  const metadata = getRequestMetadata(req)
+  const client = await pool.connect()
+
+  try {
+    await client.query('BEGIN')
+
+    const currentResult = await client.query(
+      `
+        SELECT *
+        FROM public.${config.table}
+        WHERE id = $1
+        FOR UPDATE
+      `,
+      [id],
+    )
+
+    const currentTheme = currentResult.rows[0]
+
+    if (!currentTheme) {
+      const error = new Error('Tema tidak ditemukan.')
+      error.statusCode = 404
+      throw error
+    }
+
+    if (['PUBLISHED', 'ARCHIVED'].includes(currentTheme.status)) {
+      const error = new Error(
+        'Tema Published atau Archived tidak dapat dihapus.',
+      )
+      error.statusCode = 409
+      throw error
+    }
+
+    if (type === 'annual') {
+      const monthlyResult = await client.query(
+        `
+          SELECT COUNT(*)::integer AS total
+          FROM public.monthly_themes
+          WHERE annual_theme_id = $1
+        `,
+        [id],
+      )
+
+      if (monthlyResult.rows[0].total > 0) {
+        const error = new Error(
+          'Tema tahunan tidak dapat dihapus karena masih memiliki tema bulanan. Hapus tema bulanan yang terhubung terlebih dahulu.',
+        )
+        error.statusCode = 409
+        throw error
+      }
+    }
+
+    const deletedResult = await client.query(
+      `
+        DELETE FROM public.${config.table}
+        WHERE id = $1
+        RETURNING *
+      `,
+      [id],
+    )
+
+    const deletedTheme = deletedResult.rows[0]
+
+    await writeActivityLog(client, {
+      ...metadata,
+      action: 'THEME_DELETED',
+      config,
+      entityId: id,
+      description: 'Admin menghapus tema.',
+      metadata: {
+        title: currentTheme.title,
+        status: currentTheme.status,
+        year: currentTheme.year ?? null,
+        month: currentTheme.month ?? null,
+      },
+    })
+
+    await client.query('COMMIT')
+    return deletedTheme
+  } catch (error) {
+    await client.query('ROLLBACK')
+    throw error
+  } finally {
+    client.release()
+  }
+}

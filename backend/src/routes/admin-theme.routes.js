@@ -5,6 +5,7 @@ import {
   getThemeDetail,
   createThemeHandler,
   updateThemeHandler,
+  deleteThemeHandler,
 } from '../controllers/admin-theme.controller.js'
 
 import { authenticateAdmin } from '../middleware/admin-auth.middleware.js'
@@ -109,6 +110,18 @@ router.patch(
   setThemeType('monthly'),
   validate(updateSchema),
   updateThemeHandler,
+)
+
+router.delete(
+  '/annual/:id',
+  setThemeType('annual'),
+  deleteThemeHandler,
+)
+
+router.delete(
+  '/monthly/:id',
+  setThemeType('monthly'),
+  deleteThemeHandler,
 )
 
 export default router

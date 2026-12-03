@@ -4,7 +4,8 @@ import {
   getAdminDevotionalsController,
   getAdminDevotionalByIdController,
   createAdminDevotionalController,
-  updateAdminDevotionalController
+  updateAdminDevotionalController,
+  deleteAdminDevotionalController
 } from '../controllers/admin-devotional.controller.js'
 
 import { authenticateAdmin } from '../middleware/admin-auth.middleware.js'
@@ -67,6 +68,17 @@ router.patch(
   '/:id',
   adminDevotionalUpdateValidation,
   updateAdminDevotionalController
+)
+
+// ==================================================
+// 6. Admin Devotional Delete
+// DELETE /api/v1/admin/devotionals/:id
+// ==================================================
+
+router.delete(
+  '/:id',
+  adminDevotionalDetailValidation,
+  deleteAdminDevotionalController
 )
 
 export default router

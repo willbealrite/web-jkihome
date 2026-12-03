@@ -208,6 +208,28 @@ const validatePreachedAt = (preachedAt) => {
 // 4. POST Create Validation
 // ==================================================
 
+export const validateYouTubePreview = (req, res, next) => {
+  try {
+    if (!isPlainObject(req.body)) {
+      throw createValidationError('Request body must be an object')
+    }
+
+    rejectUnknownFields(req.body, ['youtube_url'])
+
+    const youtubeVideoId = extractYouTubeVideoId(req.body.youtube_url)
+    req.body.youtube_url = req.body.youtube_url.trim()
+    req.youtubeVideoId = youtubeVideoId
+
+    next()
+  } catch (error) {
+    next(error)
+  }
+}
+
+// ==================================================
+// 4. POST Create Validation
+// ==================================================
+
 export const validateCreateSermon = (
   req,
   res,
@@ -221,7 +243,6 @@ export const validateCreateSermon = (
     }
 
     const allowedFields = [
-      'title',
       'youtube_url',
       'preached_at',
     ]
@@ -236,18 +257,13 @@ export const validateCreateSermon = (
       }
     }
 
-    validateTitle(req.body.title)
-
     const youtubeVideoId = extractYouTubeVideoId(
       req.body.youtube_url,
     )
 
     validatePreachedAt(req.body.preached_at)
 
-    req.body.title = req.body.title.trim()
     req.body.youtube_url = req.body.youtube_url.trim()
-
-    // Store extracted video ID for service layer
     req.youtubeVideoId = youtubeVideoId
 
     next()

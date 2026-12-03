@@ -88,6 +88,65 @@ async function writeActivityLog(
 }
 
 // ==================================================
+// YOUTUBE METADATA
+// ==================================================
+
+export async function getYouTubeMetadata(videoId) {
+  const videoUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`
+  const endpoint = `https://www.youtube.com/oembed?url=${encodeURIComponent(videoUrl)}&format=json`
+
+  let response
+
+  try {
+    response = await fetch(endpoint, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(10000),
+    })
+  } catch {
+    throw createError(
+      'Tidak dapat menghubungi YouTube. Periksa koneksi lalu coba kembali.',
+      502,
+    )
+  }
+
+  if (!response.ok) {
+    throw createError(
+      'Metadata video tidak tersedia. Pastikan video YouTube bersifat publik atau dapat diakses.',
+      422,
+    )
+  }
+
+  let metadata
+
+  try {
+    metadata = await response.json()
+  } catch {
+    throw createError('Respons metadata YouTube tidak valid.', 502)
+  }
+
+  if (
+    typeof metadata.title !== 'string' ||
+    !metadata.title.trim() ||
+    typeof metadata.thumbnail_url !== 'string' ||
+    !metadata.thumbnail_url.startsWith('https://')
+  ) {
+    throw createError('YouTube tidak mengembalikan judul atau thumbnail yang valid.', 422)
+  }
+
+  const title = metadata.title.trim()
+
+  if (title.length > 200) {
+    throw createError('Judul video YouTube melebihi batas 200 karakter.', 422)
+  }
+
+  return {
+    title,
+    thumbnail_url: metadata.thumbnail_url,
+    youtube_video_id: videoId,
+  }
+}
+
+// ==================================================
 // PUBLIC SERMONS
 // GET /api/v1/sermons
 // ==================================================
@@ -181,9 +240,12 @@ export async function getAdminSermons() {
 // ==================================================
 
 export async function createSermon(body, req) {
-  const title = body.title.trim()
   const youtubeVideoId = req.youtubeVideoId
   const preachedAt = body.preached_at
+
+  // Always obtain the authoritative title from YouTube.
+  const metadata = await getYouTubeMetadata(youtubeVideoId)
+  const title = metadata.title
 
   const client = await pool.connect()
   let releaseError = null

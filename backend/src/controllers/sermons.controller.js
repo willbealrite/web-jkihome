@@ -2,6 +2,7 @@ import {
   getPublicSermons,
   getPublicSermonBySlug,
   getAdminSermons,
+  getYouTubeMetadata,
   createSermon,
   deleteSermon,
 } from '../services/sermons.service.js'
@@ -36,6 +37,24 @@ async function getPublicSermonDetailController(req, res, next) {
       status: 'success',
       message: 'Detail sermon berhasil diambil.',
       data: sermon,
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+// ==================================================
+// YOUTUBE METADATA PREVIEW
+// ==================================================
+
+async function getYouTubePreviewController(req, res, next) {
+  try {
+    const metadata = await getYouTubeMetadata(req.youtubeVideoId)
+
+    return res.status(200).json({
+      status: 'success',
+      message: 'Metadata video YouTube berhasil diambil.',
+      data: metadata,
     })
   } catch (error) {
     next(error)
@@ -100,6 +119,7 @@ export {
   getPublicSermonsController,
   getPublicSermonDetailController,
   getAdminSermonsController,
+  getYouTubePreviewController,
   createSermonController,
   deleteSermonController,
 }

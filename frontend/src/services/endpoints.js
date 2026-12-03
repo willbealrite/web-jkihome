@@ -26,7 +26,7 @@ export const ENDPOINTS = {
 
   speakerFlyers: {
     public: '/speaker-flyers',
-    admin: `${ADMIN}/speaker-flyers`,
+    admin: '/speaker-flyers/admin',
   },
 
   serviceSchedules: {
