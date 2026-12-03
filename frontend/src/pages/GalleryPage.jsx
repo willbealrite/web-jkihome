@@ -84,7 +84,7 @@ function GalleryPage() {
                       src={album.cover_asset_url}
                       alt={album.cover_caption || album.title}
                       loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      className="absolute inset-0 h-full w-full object-contain transition duration-500"
                     />
                   ) : (
                     <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_30%,rgba(197,164,109,0.25),transparent_45%),linear-gradient(145deg,#34302a,#080808)]" />

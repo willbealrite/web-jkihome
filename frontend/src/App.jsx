@@ -11,6 +11,7 @@ import AdminSpeakersFlyersPage from './pages/admin/AdminSpeakersFlyersPage'
 import AdminServiceSchedulesPage from './pages/admin/AdminServiceSchedulesPage'
 import AdminSermonsPage from './pages/admin/AdminSermonsPage'
 import AdminGalleryPage from './pages/admin/AdminGalleryPage'
+import AdminAnnouncementsPage from './pages/admin/AdminAnnouncementsPage'
 import ProtectedAdminRoute from './components/admin/ProtectedAdminRoute'
 import { AdminAuthProvider } from './contexts/AdminAuthContext.jsx'
 import HomePage from './pages/HomePage'
@@ -46,6 +47,7 @@ function App() {
           <Route path="service-schedules" element={<AdminServiceSchedulesPage />} />
           <Route path="sermons" element={<AdminSermonsPage />} />
           <Route path="gallery" element={<AdminGalleryPage />} />
+          <Route path="announcements" element={<AdminAnnouncementsPage />} />
         </Route>
       </Route>
 

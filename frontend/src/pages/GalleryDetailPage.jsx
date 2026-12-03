@@ -18,6 +18,7 @@ function GalleryDetailPage() {
   const [album, setAlbum] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [selectedPhoto, setSelectedPhoto] = useState(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -44,6 +45,17 @@ function GalleryDetailPage() {
     loadAlbum()
     return () => controller.abort()
   }, [slug])
+
+  useEffect(() => {
+    if (!selectedPhoto) return undefined
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') setSelectedPhoto(null)
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [selectedPhoto])
 
   if (loading) {
     return (
@@ -129,18 +141,25 @@ function GalleryDetailPage() {
       <section className="section-spacing bg-charcoal">
         <div className="container-wide">
           {album.photos?.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="columns-2 gap-3 sm:columns-3 lg:columns-4">
               {album.photos.map((photo) => (
                 <figure
                   key={photo.id}
-                  className="group relative aspect-square overflow-hidden rounded-lg border border-white/10 bg-surface"
+                  className="mb-3 inline-block w-full break-inside-avoid overflow-hidden rounded-lg border border-white/10 bg-surface align-top"
                 >
-                  <img
-                    src={photo.asset_url}
-                    alt={photo.alt_text || photo.caption || album.title}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPhoto(photo)}
+                    aria-label={`Perbesar foto ${photo.alt_text || photo.caption || album.title}`}
+                    className="block w-full cursor-zoom-in"
+                  >
+                    <img
+                      src={photo.asset_url}
+                      alt={photo.alt_text || photo.caption || album.title}
+                      loading="lazy"
+                      className="block h-auto w-full object-contain"
+                    />
+                  </button>
 
                   {photo.caption && (
                     <figcaption className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 to-transparent p-4 pt-10 text-sm text-warm-white">
@@ -177,6 +196,44 @@ function GalleryDetailPage() {
           </div>
         </div>
       </section>
+
+      {selectedPhoto && (
+        <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/95 p-4 sm:p-8">
+          <button
+            type="button"
+            aria-label="Tutup preview gambar"
+            onClick={() => setSelectedPhoto(null)}
+            className="absolute inset-0 h-full w-full cursor-zoom-out"
+          />
+
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Preview foto Gallery"
+            className="relative z-10 flex max-h-full max-w-full flex-col items-center"
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedPhoto(null)}
+              className="mb-3 self-end rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20"
+            >
+              Tutup ✕
+            </button>
+
+            <img
+              src={selectedPhoto.asset_url}
+              alt={selectedPhoto.alt_text || selectedPhoto.caption || album.title}
+              className="max-h-[78vh] max-w-[92vw] rounded-lg object-contain shadow-2xl"
+            />
+
+            {selectedPhoto.caption && (
+              <p className="mt-3 max-w-3xl text-center text-sm text-white/80">
+                {selectedPhoto.caption}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
     </>
   )
 }

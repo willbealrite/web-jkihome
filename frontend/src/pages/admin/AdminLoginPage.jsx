@@ -57,13 +57,15 @@ function AdminLoginPage() {
         </div>
 
         <div className="surface-card mt-10 p-8 sm:p-10">
-          <p className="section-label">ADMINISTRATION</p>
-          <h1 className="mt-4 font-heading text-3xl font-bold text-warm-white">
-            Admin Sign In
-          </h1>
-          <p className="mt-3 text-sm leading-7 text-silver">
-            Masuk untuk mengelola konten dan pengaturan website JKI Home Church.
-          </p>
+          <div className="text-center">
+            <p className="section-label">ADMINISTRATION</p>
+            <h1 className="mt-4 font-heading text-3xl font-bold text-warm-white">
+              Admin Sign In
+            </h1>
+            <p className="mt-3 text-sm leading-7 text-silver">
+              Masuk untuk mengelola konten dan pengaturan website JKI Home Church.
+            </p>
+          </div>
 
           <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
             <div>

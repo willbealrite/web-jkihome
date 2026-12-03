@@ -47,14 +47,20 @@ function AdminSidebar() {
 
   return (
     <aside className="flex w-full shrink-0 flex-col border-b border-white/10 bg-charcoal lg:min-h-screen lg:w-72 lg:border-b-0 lg:border-r">
-      <div className="border-b border-white/10 px-7 py-7">
-        <p className="font-heading text-xl font-extrabold tracking-[0.12em] text-warm-white">
-          JKI
+      <div className="flex flex-col items-center border-b border-white/10 px-7 py-8 text-center">
+        <div className="mb-4 h-20 w-20 overflow-hidden rounded-full border border-white/10 bg-charcoal shadow-lg">
+          <img
+            src="/images/jki-home-logo.jpg"
+            alt="Logo JKI Home Church"
+            className="h-full w-full rounded-full object-cover"
+          />
+        </div>
+
+        <p className="font-heading text-lg font-extrabold tracking-wide text-warm-white">
+          JKI Home Church
         </p>
-        <p className="mt-1 text-xs font-semibold tracking-widest text-gold">
-          HOME CHURCH
-        </p>
-        <p className="mt-5 text-[10px] font-bold tracking-[0.2em] text-silver">
+
+        <p className="mt-3 text-[10px] font-bold tracking-[0.2em] text-gold">
           ADMINISTRATION
         </p>
       </div>
@@ -138,6 +144,19 @@ function AdminSidebar() {
                   ) : item === 'Gallery' ? (
                     <NavLink
                       to="/admin/gallery"
+                      className={({ isActive }) =>
+                        `block rounded-md px-3 py-2.5 text-sm transition ${
+                          isActive
+                            ? 'bg-gold/10 font-semibold text-gold'
+                            : 'text-silver hover:bg-white/5 hover:text-warm-white'
+                        }`
+                      }
+                    >
+                      {item}
+                    </NavLink>
+                  ) : item === 'Announcements' ? (
+                    <NavLink
+                      to="/admin/announcements"
                       className={({ isActive }) =>
                         `block rounded-md px-3 py-2.5 text-sm transition ${
                           isActive
