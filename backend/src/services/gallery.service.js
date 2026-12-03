@@ -851,7 +851,7 @@ export async function addGalleryPhotos(id, mediaIds, adminId, req) {
 
     const albumResult = await client.query(
       `
-        SELECT id, title
+        SELECT id, title, cover_photo_id
         FROM public.gallery_albums
         WHERE id = $1
         FOR UPDATE
@@ -948,6 +948,18 @@ export async function addGalleryPhotos(id, mediaIds, adminId, req) {
       nextOrder += 1
     }
 
+    if (!album.cover_photo_id && insertedPhotos.length > 0) {
+      await client.query(
+        `
+          UPDATE public.gallery_albums
+          SET cover_photo_id = $1,
+              updated_at = NOW()
+          WHERE id = $2
+        `,
+        [insertedPhotos[0].id, id],
+      )
+    }
+
     await writeActivityLog(client, {
       adminId,
       action: 'GALLERY_PHOTOS_ADDED',
@@ -1018,16 +1030,44 @@ export async function removeGalleryPhotos(id, photoIds, adminId, req) {
       )
     }
 
-    // Clear cover if a removed photo is currently selected.
+    const removesCurrentCover = album.cover_photo_id &&
+      photoIds.includes(album.cover_photo_id)
+
     await client.query(
       `
-        UPDATE public.gallery_albums
-        SET cover_photo_id = NULL
-        WHERE id = $1
-          AND cover_photo_id = ANY($2::uuid[])
+        DELETE FROM public.gallery_photos
+        WHERE album_id = $1
+          AND id = ANY($2::uuid[])
       `,
       [id, photoIds],
     )
+
+    if (removesCurrentCover) {
+      const nextCoverResult = await client.query(
+        `
+          SELECT photo.id
+          FROM public.gallery_photos AS photo
+          JOIN public.media AS media
+            ON media.id = photo.media_id
+          WHERE photo.album_id = $1
+            AND media.status = 'ACTIVE'
+            AND media.resource_type = 'IMAGE'
+          ORDER BY photo.sort_order ASC, photo.created_at ASC, photo.id ASC
+          LIMIT 1
+        `,
+        [id],
+      )
+
+      await client.query(
+        `
+          UPDATE public.gallery_albums
+          SET cover_photo_id = $1,
+              updated_at = NOW()
+          WHERE id = $2
+        `,
+        [nextCoverResult.rows[0]?.id || null, id],
+      )
+    }
 
     await client.query(
       `

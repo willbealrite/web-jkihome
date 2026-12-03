@@ -130,33 +130,24 @@ export async function requestMediaDeletion({
     if (removeGalleryReferences) {
       const albumResult = await client.query(
         `
-          SELECT DISTINCT ga.id, ga.title
+          SELECT
+            ga.id,
+            ga.title,
+            BOOL_OR(gp.id = ga.cover_photo_id) AS removing_cover
           FROM public.gallery_albums AS ga
           JOIN public.gallery_photos AS gp
             ON gp.album_id = ga.id
           WHERE gp.media_id = $1
+          GROUP BY ga.id, ga.title
           ORDER BY ga.title
         `,
         [mediaId],
       )
 
-      removedGalleryAlbums = albumResult.rows
-
-      await client.query(
-        `
-          UPDATE public.gallery_albums AS ga
-          SET cover_photo_id = NULL,
-              updated_at = NOW()
-          WHERE EXISTS (
-            SELECT 1
-            FROM public.gallery_photos AS gp
-            WHERE gp.album_id = ga.id
-              AND gp.media_id = $1
-              AND gp.id = ga.cover_photo_id
-          )
-        `,
-        [mediaId],
-      )
+      removedGalleryAlbums = albumResult.rows.map(({ id, title }) => ({
+        id,
+        title,
+      }))
 
       await client.query(
         `
@@ -165,6 +156,35 @@ export async function requestMediaDeletion({
         `,
         [mediaId],
       )
+
+      for (const album of albumResult.rows) {
+        if (!album.removing_cover) continue
+
+        const nextCoverResult = await client.query(
+          `
+            SELECT photo.id
+            FROM public.gallery_photos AS photo
+            JOIN public.media AS remaining_media
+              ON remaining_media.id = photo.media_id
+            WHERE photo.album_id = $1
+              AND remaining_media.status = 'ACTIVE'
+              AND remaining_media.resource_type = 'IMAGE'
+            ORDER BY photo.sort_order ASC, photo.created_at ASC, photo.id ASC
+            LIMIT 1
+          `,
+          [album.id],
+        )
+
+        await client.query(
+          `
+            UPDATE public.gallery_albums
+            SET cover_photo_id = $1,
+                updated_at = NOW()
+            WHERE id = $2
+          `,
+          [nextCoverResult.rows[0]?.id || null, album.id],
+        )
+      }
     }
 
     const references = await getMediaReferences(client, mediaId)

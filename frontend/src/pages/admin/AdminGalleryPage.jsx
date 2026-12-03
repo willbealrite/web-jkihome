@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiRequest } from '../../services/api'
 import { ENDPOINTS } from '../../services/endpoints'
 import { useAdminAuth } from '../../contexts/useAdminAuth'
+import GalleryPhotosManager from '../../components/admin/GalleryPhotosManager'
 
 const inputClass = 'w-full rounded-md border border-white/10 bg-black/20 px-4 py-3 text-sm text-warm-white outline-none transition focus:border-gold'
 const buttonClass = 'rounded-md border border-white/15 px-4 py-2.5 text-sm font-semibold text-silver transition hover:border-gold/50 hover:text-warm-white disabled:cursor-not-allowed disabled:opacity-50'
@@ -80,6 +81,11 @@ function AdminGalleryPage() {
   const [isPhotoLoading, setIsPhotoLoading] = useState(false)
   const [isMediaLoading, setIsMediaLoading] = useState(false)
   const [isAddingPhotos, setIsAddingPhotos] = useState(false)
+  const [isSettingCover, setIsSettingCover] = useState(false)
+  const [selectedAlbumPhotoIds, setSelectedAlbumPhotoIds] = useState([])
+  const [isRemovingPhotos, setIsRemovingPhotos] = useState(false)
+  const [isReorderingPhotos, setIsReorderingPhotos] = useState(false)
+  const [savingPhotoMetadataId, setSavingPhotoMetadataId] = useState(null)
 
   const loadGallery = useCallback(async (signal) => {
     setIsLoading(true)
@@ -148,6 +154,7 @@ function AdminGalleryPage() {
     setAlbumPhotos([])
     setMediaItems([])
     setSelectedMediaIds([])
+    setSelectedAlbumPhotoIds([])
     setMediaSearch('')
     setError('')
     setMessage('')
@@ -179,6 +186,10 @@ function AdminGalleryPage() {
         throw new Error('Format Media Library dari server tidak valid.')
       }
 
+      setPhotoAlbum((current) => ({
+        ...current,
+        cover_photo_id: detailResponse.data.cover_photo_id,
+      }))
       setAlbumPhotos(detailResponse.data.photos)
       setMediaItems(mediaResponse.data.items)
     } catch (requestError) {
@@ -201,8 +212,165 @@ function AdminGalleryPage() {
       throw new Error('Format foto album dari server tidak valid.')
     }
 
+    setPhotoAlbum((current) => current ? ({
+      ...current,
+      cover_photo_id: response.data.cover_photo_id,
+    }) : current)
     setAlbumPhotos(response.data.photos)
     await loadGallery()
+  }
+
+  async function handleReorderAlbumPhoto(photoId, direction) {
+    if (!photoAlbum || isReorderingPhotos) return
+
+    const currentIndex = albumPhotos.findIndex((photo) => photo.id === photoId)
+    const targetIndex = currentIndex + direction
+
+    if (
+      currentIndex < 0 ||
+      targetIndex < 0 ||
+      targetIndex >= albumPhotos.length
+    ) return
+
+    const reorderedPhotos = [...albumPhotos]
+    ;[reorderedPhotos[currentIndex], reorderedPhotos[targetIndex]] = [
+      reorderedPhotos[targetIndex],
+      reorderedPhotos[currentIndex],
+    ]
+
+    setIsReorderingPhotos(true)
+    setError('')
+    setMessage('')
+    setAlbumPhotos(reorderedPhotos)
+
+    try {
+      await apiRequest(
+        `${ENDPOINTS.gallery.adminAlbums}/${photoAlbum.id}/media/order`,
+        {
+          method: 'PUT',
+          token: accessToken,
+          body: {
+            photo_ids: reorderedPhotos.map((photo) => photo.id),
+          },
+        },
+      )
+
+      setMessage('Urutan foto album berhasil diperbarui.')
+      await refreshAlbumPhotos()
+    } catch (requestError) {
+      setError(requestError.message || 'Gagal mengubah urutan foto.')
+      try {
+        await refreshAlbumPhotos()
+      } catch {
+        setAlbumPhotos(albumPhotos)
+      }
+    } finally {
+      setIsReorderingPhotos(false)
+    }
+  }
+
+  async function handleRemoveAlbumPhotos() {
+    if (!photoAlbum || selectedAlbumPhotoIds.length === 0 || isRemovingPhotos) return
+
+    const confirmed = window.confirm(
+      `Hapus ${selectedAlbumPhotoIds.length} foto dari album "${photoAlbum.title}"?\n\nFile asli tetap tersimpan di Media Library dan tidak dihapus.`
+    )
+
+    if (!confirmed) return
+
+    setIsRemovingPhotos(true)
+    setError('')
+    setMessage('')
+
+    try {
+      const count = selectedAlbumPhotoIds.length
+
+      await apiRequest(
+        `${ENDPOINTS.gallery.adminAlbums}/${photoAlbum.id}/media`,
+        {
+          method: 'DELETE',
+          token: accessToken,
+          body: { photo_ids: selectedAlbumPhotoIds },
+        },
+      )
+
+      setSelectedAlbumPhotoIds([])
+      setMessage(`${count} foto berhasil dihapus dari album. File tetap tersimpan di Media Library.`)
+      await refreshAlbumPhotos()
+    } catch (requestError) {
+      setError(requestError.message || 'Gagal menghapus foto dari album.')
+    } finally {
+      setIsRemovingPhotos(false)
+    }
+  }
+
+  function toggleAlbumPhotoSelection(photoId) {
+    setSelectedAlbumPhotoIds((current) => (
+      current.includes(photoId)
+        ? current.filter((id) => id !== photoId)
+        : [...current, photoId]
+    ))
+  }
+
+  async function handleSavePhotoMetadata(photo) {
+    if (!photo?.id || savingPhotoMetadataId) return
+
+    setSavingPhotoMetadataId(photo.id)
+    setError('')
+    setMessage('')
+
+    try {
+      await apiRequest(
+        `${ENDPOINTS.gallery.adminPhotos.replace(/\/photos$/, '/media')}/${photo.id}`,
+        {
+          method: 'PUT',
+          token: accessToken,
+          body: {
+            caption: photo.caption?.trim() || null,
+            alt_text: photo.alt_text?.trim() || null,
+          },
+        },
+      )
+
+      setMessage('Caption dan alt text berhasil disimpan.')
+      await refreshAlbumPhotos()
+    } catch (requestError) {
+      setError(requestError.message || 'Gagal menyimpan metadata foto.')
+    } finally {
+      setSavingPhotoMetadataId(null)
+    }
+  }
+
+  function updatePhotoMetadata(photoId, field, value) {
+    setAlbumPhotos((current) => current.map((photo) => (
+      photo.id === photoId ? { ...photo, [field]: value } : photo
+    )))
+  }
+
+  async function handleSetAlbumCover(photoId) {
+    if (!photoAlbum || isSettingCover) return
+
+    setIsSettingCover(true)
+    setError('')
+    setMessage('')
+
+    try {
+      await apiRequest(
+        `${ENDPOINTS.gallery.adminAlbums}/${photoAlbum.id}/cover`,
+        {
+          method: 'PUT',
+          token: accessToken,
+          body: { cover_photo_id: photoId },
+        },
+      )
+
+      setMessage('Cover album berhasil diperbarui.')
+      await refreshAlbumPhotos()
+    } catch (requestError) {
+      setError(requestError.message || 'Gagal mengubah cover album.')
+    } finally {
+      setIsSettingCover(false)
+    }
   }
 
   async function handleAddPhotos() {
@@ -411,6 +579,8 @@ function AdminGalleryPage() {
         ))}
       </section>
 
+      <GalleryPhotosManager accessToken={accessToken} albums={albums} />
+
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -609,7 +779,7 @@ function AdminGalleryPage() {
               <button
                 type="button"
                 onClick={closePhotoManager}
-                disabled={isAddingPhotos}
+                disabled={isAddingPhotos || isSettingCover || isRemovingPhotos || isReorderingPhotos}
                 className="rounded-md px-2 py-1 text-xl text-silver hover:text-warm-white disabled:opacity-50"
                 aria-label="Tutup pengelolaan foto"
               >
@@ -642,6 +812,22 @@ function AdminGalleryPage() {
                 </button>
               </div>
 
+              {selectedAlbumPhotoIds.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-400/20 bg-red-400/5 p-3">
+                  <p className="text-sm text-silver">
+                    {selectedAlbumPhotoIds.length} foto dipilih
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleRemoveAlbumPhotos}
+                    disabled={isRemovingPhotos || isAddingPhotos || isSettingCover}
+                    className="rounded-md border border-red-400/30 px-3 py-2 text-xs font-semibold text-red-300 transition hover:bg-red-400/10 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isRemovingPhotos ? 'Menghapus...' : 'Hapus dari Album'}
+                  </button>
+                </div>
+              )}
+
               {isPhotoLoading ? (
                 <p className="rounded-lg border border-white/10 p-6 text-center text-sm text-silver">
                   Memuat foto album...
@@ -652,9 +838,17 @@ function AdminGalleryPage() {
                 </p>
               ) : (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                  {albumPhotos.map((photo) => (
+                  {albumPhotos.map((photo, index) => (
                     <div key={photo.id} className="overflow-hidden rounded-lg border border-white/10 bg-white/3">
-                      <div className="flex aspect-square items-center justify-center bg-black/30 p-2">
+                      <div className="relative flex aspect-square items-center justify-center bg-black/30 p-2">
+                        <input
+                          type="checkbox"
+                          checked={selectedAlbumPhotoIds.includes(photo.id)}
+                          onChange={() => toggleAlbumPhotoSelection(photo.id)}
+                          disabled={isRemovingPhotos || isAddingPhotos || isSettingCover}
+                          aria-label={`Pilih ${photo.caption || photo.file_name}`}
+                          className="absolute left-3 top-3 z-10 h-4 w-4 cursor-pointer accent-yellow-500"
+                        />
                         <img
                           src={photo.asset_url}
                           alt={photo.alt_text || photo.caption || photo.file_name}
@@ -662,9 +856,108 @@ function AdminGalleryPage() {
                           className="max-h-full max-w-full object-contain"
                         />
                       </div>
-                      <p className="truncate px-3 py-2 text-xs text-silver">
-                        {photo.caption || photo.file_name}
-                      </p>
+                      <div className="space-y-2 px-3 pt-3">
+                        <div>
+                          <label
+                            htmlFor={`gallery-caption-${photo.id}`}
+                            className="mb-1 block text-xs font-medium text-silver"
+                          >
+                            Caption
+                          </label>
+                          <input
+                            id={`gallery-caption-${photo.id}`}
+                            type="text"
+                            maxLength={255}
+                            value={photo.caption ?? ''}
+                            onChange={(event) => updatePhotoMetadata(
+                              photo.id,
+                              'caption',
+                              event.target.value,
+                            )}
+                            placeholder="Masukkan caption foto..."
+                            className={inputClass}
+                            disabled={savingPhotoMetadataId === photo.id}
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor={`gallery-alt-${photo.id}`}
+                            className="mb-1 block text-xs font-medium text-silver"
+                          >
+                            Alt Text
+                          </label>
+                          <input
+                            id={`gallery-alt-${photo.id}`}
+                            type="text"
+                            maxLength={255}
+                            value={photo.alt_text ?? ''}
+                            onChange={(event) => updatePhotoMetadata(
+                              photo.id,
+                              'alt_text',
+                              event.target.value,
+                            )}
+                            placeholder="Deskripsi gambar untuk aksesibilitas..."
+                            className={inputClass}
+                            disabled={savingPhotoMetadataId === photo.id}
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleSavePhotoMetadata(photo)}
+                          disabled={savingPhotoMetadataId !== null}
+                          className="w-full rounded-md border border-emerald-400/30 px-3 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-400/10 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {savingPhotoMetadataId === photo.id
+                            ? 'Menyimpan...'
+                            : 'Simpan Caption & Alt Text'}
+                        </button>
+                      </div>
+                      <div className="px-3 pb-3 pt-2">
+                        {photoAlbum.cover_photo_id === photo.id ? (
+                          <span className="inline-flex rounded-md border border-gold/40 bg-gold/10 px-2 py-1 text-[10px] font-bold tracking-wider text-gold">
+                            COVER ALBUM
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleSetAlbumCover(photo.id)}
+                            disabled={isSettingCover || isAddingPhotos}
+                            className="rounded-md border border-gold/30 px-2 py-1.5 text-xs font-semibold text-gold transition hover:bg-gold/10 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {isSettingCover ? 'Memperbarui...' : 'Jadikan Cover'}
+                          </button>
+                        )}
+                        <div className="mt-3 flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleReorderAlbumPhoto(photo.id, -1)}
+                            disabled={
+                              isReorderingPhotos ||
+                              isRemovingPhotos ||
+                              isAddingPhotos ||
+                              index === 0
+                            }
+                            aria-label="Pindahkan foto ke atas"
+                            className="flex-1 rounded-md border border-white/15 px-2 py-1.5 text-xs font-semibold text-silver transition hover:border-gold/50 hover:text-gold disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            ↑ Naik
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleReorderAlbumPhoto(photo.id, 1)}
+                            disabled={
+                              isReorderingPhotos ||
+                              isRemovingPhotos ||
+                              isAddingPhotos ||
+                              index === albumPhotos.length - 1
+                            }
+                            aria-label="Pindahkan foto ke bawah"
+                            className="flex-1 rounded-md border border-white/15 px-2 py-1.5 text-xs font-semibold text-silver transition hover:border-gold/50 hover:text-gold disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            ↓ Turun
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -753,7 +1046,7 @@ function AdminGalleryPage() {
                   <button
                     type="button"
                     onClick={closePhotoManager}
-                    disabled={isAddingPhotos}
+                    disabled={isAddingPhotos || isSettingCover}
                     className={buttonClass}
                   >
                     Tutup
