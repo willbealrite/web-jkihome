@@ -18,7 +18,7 @@ function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   const linkClass = ({ isActive }) =>
-    `rounded-md px-2.5 py-2 text-sm transition-all duration-200 active:scale-95 ${
+    `rounded-md px-2.5 py-2 text-base transition-all duration-200 active:scale-95 ${
       isActive
         ? 'bg-gold/25 font-semibold text-gold shadow-[inset_0_0_0_1px_rgba(212,175,55,0.18)]'
         : 'font-medium text-warm-gray hover:bg-gold/15 hover:text-gold hover:shadow-[inset_0_0_0_1px_rgba(212,175,55,0.12)]'
@@ -26,7 +26,7 @@ function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-black/90 backdrop-blur-xl">
-      <nav className="container-wide flex min-h-20 items-center justify-between gap-3 sm:gap-6">
+      <nav className="flex w-full min-h-20 items-center justify-between gap-3 px-6 sm:gap-6 sm:px-10 lg:px-14 xl:px-16">
         {/* LOGO */}
         <Link
           to="/"
@@ -63,7 +63,7 @@ function Navbar() {
         {!menuOpen && (
           <Link
             to="/contact"
-            className="btn btn-primary shrink-0 inline-flex"
+            className="btn btn-primary shrink-0 inline-flex text-base"
           >
             Visit Us
           </Link>
@@ -98,7 +98,7 @@ function Navbar() {
                 end={item.to === '/'}
                 onClick={() => setMenuOpen(false)}
                 className={({ isActive }) =>
-                  `border-b border-white/10 py-4 pl-3 text-sm transition-all duration-200 active:scale-[0.99] ${
+                  `border-b border-white/10 py-4 pl-3 text-base transition-all duration-200 active:scale-[0.99] ${
                     isActive
                       ? 'bg-gold/25 font-semibold text-gold'
                       : 'font-medium text-warm-gray hover:bg-gold/15 hover:pl-5 hover:text-gold'
@@ -112,7 +112,7 @@ function Navbar() {
             <Link
               to="/contact"
               onClick={() => setMenuOpen(false)}
-              className="btn btn-primary mt-5"
+              className="btn btn-primary mt-5 text-base"
             >
               Visit Us
             </Link>

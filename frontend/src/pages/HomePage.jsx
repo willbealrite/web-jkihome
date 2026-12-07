@@ -385,7 +385,7 @@ function HomePage() {
 
                       <Link
                         to={`/sermons/${sermon.slug}`}
-                        className="mt-7 inline-flex items-center gap-3 text-sm font-semibold text-gold transition hover:gap-5"
+                        className="btn btn-primary mt-7 self-start"
                       >
                         Watch Message <span aria-hidden="true">→</span>
                       </Link>
@@ -453,6 +453,15 @@ function HomePage() {
                     key={item.id}
                     className="surface-card flex flex-col p-7 transition duration-300 hover:border-gold/50 sm:p-9"
                   >
+                    {item.image_url && (
+                      <img
+                        src={item.image_url}
+                        alt={item.image_alt_text || item.title}
+                        className="mb-7 max-h-105 w-full rounded-lg object-contain"
+                        loading="lazy"
+                      />
+                    )}
+
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <span className="section-label">
                         {item.category_name}
@@ -474,7 +483,7 @@ function HomePage() {
 
                     <Link
                       to={`/announcements/${item.slug}`}
-                      className="mt-8 inline-flex items-center gap-3 text-sm font-semibold text-gold transition hover:gap-5"
+                      className="btn btn-primary mt-8 self-start"
                     >
                       Read Announcement
                       <span aria-hidden="true">→</span>

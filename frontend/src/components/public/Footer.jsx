@@ -45,7 +45,11 @@ function Footer() {
 
         {/* Church Identity */}
         <div className="lg:col-span-2">
-          <Link to="/" className="inline-flex items-center gap-4">
+          <Link
+            to="/"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="inline-flex items-center gap-4"
+          >
             <img
               src="/images/jki-home-logo.jpg"
               alt={`Logo ${churchName}`}
@@ -57,13 +61,13 @@ function Footer() {
             </span>
           </Link>
 
-          <p className="mt-5 max-w-md text-sm leading-7 text-silver">
+          <p className="mt-5 max-w-md text-base leading-7 text-silver">
             {description}
           </p>
 
           {/* Social Media */}
           <div className="mt-7">
-            <h2 className="font-heading text-sm font-bold text-warm-white">
+            <h2 className="font-heading text-base font-bold text-warm-white">
               Follow Our Community
             </h2>
 
@@ -123,7 +127,7 @@ function Footer() {
 
         {/* Navigation */}
         <div>
-          <h2 className="font-heading text-sm font-bold text-warm-white">
+          <h2 className="font-heading text-base font-bold text-warm-white">
             Explore
           </h2>
 
@@ -132,7 +136,7 @@ function Footer() {
               <li key={item.to}>
                 <Link
                   to={item.to}
-                  className="inline-flex text-sm text-silver transition-all duration-200 hover:translate-x-1 hover:text-gold active:scale-[0.98]"
+                  className="inline-flex text-base text-silver transition-all duration-200 hover:translate-x-1 hover:text-gold active:scale-[0.98]"
                 >
                   {item.label}
                 </Link>
@@ -143,12 +147,20 @@ function Footer() {
 
         {/* Contact Information */}
         <div>
-          <h2 className="font-heading text-sm font-bold text-warm-white">
+          <h2 className="font-heading text-base font-bold text-warm-white">
             Visit Us
           </h2>
 
-          <address className="mt-5 space-y-3 text-sm not-italic leading-7 text-silver">
+          <address className="mt-5 space-y-3 text-base not-italic leading-7 text-silver">
             <p>{address}</p>
+            <a
+              href="https://www.google.com/maps/place/JKI+Home+Church/@-6.164508,106.9717775,17z/data=!3m1!4b1!4m6!3m5!1s0x2e698bf99c0fc6ed:0xf587068b148df6b3!8m2!3d-6.1645133!4d106.9743524!16s%2Fg%2F11h2jtl61j?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary mt-3"
+            >
+              Get Directions
+            </a>
 
             {phone && (
               <p>
@@ -193,7 +205,7 @@ function Footer() {
 
       {/* Copyright & Annual Theme */}
       <div className="border-t border-white/10">
-        <div className="container-wide flex flex-col gap-3 py-6 text-xs text-silver sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-wide flex flex-col gap-3 py-6 text-sm text-silver sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {churchName}. All rights reserved.
           </p>

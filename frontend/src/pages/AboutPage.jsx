@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { demoVisuals } from '../assets/jki_home_demo_visuals'
+import leadPastorImage from '../assets/lead-pastor/lead-pastor.png'
 
 const values = [
   {
@@ -89,16 +90,69 @@ function AboutPage() {
             </p>
 
             <p className="text-sm leading-8 text-silver">
-              Perjalanan dan sejarah JKI Home Church akan menjadi
-              bagian dari cerita yang kita bagikan melalui halaman ini.
-              Informasi sejarah resmi dapat dilengkapi melalui
-              pengelolaan konten website.
+              JKI Home Church meyakini bahwa tidak boleh ada seorang anak yang tertolak di "rumah Bapa-nya" sendiri.
             </p>
           </div>
         </div>
       </section>
 
-      {/* VISION AND MISSION */}
+      
+{/* LEAD PASTOR */}
+<section className="relative overflow-hidden bg-charcoal py-20 text-white md:py-28">
+  <div className="mx-auto grid max-w-7xl items-start gap-12 px-6 md:px-10 lg:grid-cols-2 lg:gap-20">
+
+    {/* Pastor Image */}
+    <div>
+      <p className="mb-7 text-2xl font-bold uppercase tracking-[0.22em] text-[#C5A66A] md:text-3xl">
+        Lead Pastor
+      </p>
+
+      <div className="relative">
+        <div className="absolute -left-4 -top-4 h-full w-full border border-[#B99A5B]/40" />
+        <div className="relative overflow-hidden">
+          <img
+            src={leadPastorImage}
+            alt="Pdt. Dr. Irwan Setiawan dan Pdm. Wanda Mayorie"
+            className="aspect-3/2 w-full object-cover object-center"
+          />
+        </div>
+      </div>
+    </div>
+
+    {/* Pastor Information */}
+    <div className="relative pt-14">
+      <h2 className="max-w-xl text-4xl font-light leading-tight tracking-tight md:text-5xl">
+        Leading with Faith.
+        <span className="mt-2 block font-serif italic text-[#C5A66A]">
+          Serving with Love.
+        </span>
+      </h2>
+
+      <div className="my-8 h-px w-16 bg-[#C5A66A]" />
+
+      <h3 className="text-xl font-semibold tracking-wide md:text-2xl">
+        Pdt. Dr. Irwan Setiawan, M.Pd.
+      </h3>
+      <p className="mt-2 text-sm uppercase tracking-[0.18em] text-[#C5A66A]">
+        Gembala Jemaat
+      </p>
+
+      <h3 className="mt-7 text-xl font-semibold tracking-wide md:text-2xl">
+        Pdm. Wanda Mayorie, SE.
+      </h3>
+      <p className="mt-2 text-sm uppercase tracking-[0.18em] text-[#C5A66A]">
+        Ibu Gembala
+      </p>
+
+      <p className="mt-8 max-w-lg text-sm leading-8 text-white/65 md:text-base">
+        Together serve JKI Home Church with a heart for faith, spiritual growth, and building a community that grows in Christ and serves with love.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+{/* VISION AND MISSION */}
       <section className="section-spacing bg-black">
         <div className="container-wide">
           <div className="max-w-2xl">

@@ -64,8 +64,8 @@ function ContactPage() {
             <p className="section-label">COME AS YOU ARE</p>
 
             <h2 className="section-title mt-5">
-              We'd Be Happy
-              <span className="block text-gold">to Welcome You.</span>
+              Welcome
+              <span className="block text-gold text-[1.12em]">Home</span>
             </h2>
 
             <p className="section-description mt-5">
@@ -136,7 +136,7 @@ function ContactPage() {
               href="https://maps.app.goo.gl/bC5jsj5u21ebcphy5"
               target="_blank"
               rel="noreferrer"
-              className="btn btn-outline mt-8"
+              className="btn btn-primary mt-8"
             >
               Get Directions
               <span aria-hidden="true">↗</span>
