@@ -108,8 +108,7 @@ function ContactPage() {
             </h2>
 
             <p className="section-description mt-6">
-              Kami menantikan kesempatan untuk bertemu dan
-              beribadah bersama kamu.
+              Kami nantikan kesempatan untuk bertemu dan beribadah bersama.
             </p>
           </div>
 
