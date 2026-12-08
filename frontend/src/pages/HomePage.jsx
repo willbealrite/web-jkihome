@@ -28,6 +28,7 @@ function HomePage() {
   const {
     churchSettings,
     homepageSettings,
+    currentTheme,
     serviceSchedules,
     devotionals,
     sermons,
@@ -41,7 +42,22 @@ function HomePage() {
   } = usePublicContent()
 
   const sectionVisibility = homepageSettings?.sectionVisibility ?? {}
+  const featuredAnnouncementId = homepageSettings?.featuredAnnouncement?.id
+  const featuredAnnouncement = announcements.find(
+    (item) => item.id === featuredAnnouncementId,
+  )
+  const homepageAnnouncements = featuredAnnouncement
+    ? [
+        featuredAnnouncement,
+        ...announcements.filter((item) => item.id !== featuredAnnouncementId),
+      ]
+    : announcements
   const hero = homepageSettings?.hero ?? {}
+  const themeYear =
+    currentTheme?.year || new Date().getFullYear()
+
+  const annualTheme =
+    currentTheme?.annualTheme?.title || 'THE YEAR OF PREPARATION'
 
   const heroTitle = hero.title
   const heroDescription =
@@ -83,7 +99,7 @@ function HomePage() {
 
           <div className="container-wide py-24 sm:py-32">
             <div className="max-w-4xl">
-              <p className="section-label">THE YEAR OF PREPARATION</p>
+              <p className="section-label">{themeYear} {annualTheme}</p>
 
               <h1 className="mt-7 font-heading text-5xl font-extrabold leading-[1.08] tracking-tight text-warm-white sm:text-6xl lg:text-8xl">
                 {heroTitle ? (
@@ -448,7 +464,7 @@ function HomePage() {
               </div>
             ) : announcements.length > 0 ? (
               <div className="mt-14 grid gap-6 lg:grid-cols-2">
-                {announcements.slice(0, 2).map((item) => (
+                {homepageAnnouncements.slice(0, 2).map((item) => (
                   <article
                     key={item.id}
                     className="surface-card flex flex-col p-7 transition duration-300 hover:border-gold/50 sm:p-9"

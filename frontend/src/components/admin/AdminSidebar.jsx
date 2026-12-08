@@ -167,6 +167,58 @@ function AdminSidebar() {
                     >
                       {item}
                     </NavLink>
+                  ) : item === 'Homepage Settings' ? (
+                    <NavLink
+                      to="/admin/homepage-settings"
+                      className={({ isActive }) =>
+                        `block rounded-md px-3 py-2.5 text-sm transition ${
+                          isActive
+                            ? 'bg-gold/10 font-semibold text-gold'
+                            : 'text-silver hover:bg-white/5 hover:text-warm-white'
+                        }`
+                      }
+                    >
+                      {item}
+                    </NavLink>
+                  ) : item === 'Church Settings' ? (
+                    <NavLink
+                      to="/admin/church-settings"
+                      className={({ isActive }) =>
+                        `block rounded-md px-3 py-2.5 text-sm transition ${
+                          isActive
+                            ? 'bg-gold/10 font-semibold text-gold'
+                            : 'text-silver hover:bg-white/5 hover:text-warm-white'
+                        }`
+                      }
+                    >
+                      {item}
+                    </NavLink>
+                  ) : item === 'Church Documents' ? (
+                    <NavLink
+                      to="/admin/church-documents"
+                      className={({ isActive }) =>
+                        `block rounded-md px-3 py-2.5 text-sm transition ${
+                          isActive
+                            ? 'bg-gold/10 font-semibold text-gold'
+                            : 'text-silver hover:bg-white/5 hover:text-warm-white'
+                        }`
+                      }
+                    >
+                      {item}
+                    </NavLink>
+                  ) : item === 'Media Library' ? (
+                    <NavLink
+                      to="/admin/media-library"
+                      className={({ isActive }) =>
+                        `block rounded-md px-3 py-2.5 text-sm transition ${
+                          isActive
+                            ? 'bg-gold/10 font-semibold text-gold'
+                            : 'text-silver hover:bg-white/5 hover:text-warm-white'
+                        }`
+                      }
+                    >
+                      {item}
+                    </NavLink>
                   ) : item === 'Profile' ? (
                     <NavLink
                       to="/admin/profile"

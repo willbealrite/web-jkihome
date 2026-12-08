@@ -14,12 +14,6 @@ const visitInformation = [
     title: 'Ibadah Minggu',
     description: 'Setiap hari Minggu, pukul 09.00 WIB.',
   },
-  {
-    number: '03',
-    label: 'YOUTH SERVICE',
-    title: 'Ibadah Youth',
-    description: 'Setiap hari Sabtu, pukul 18.00 WIB.',
-  },
 ]
 
 function ContactPage() {

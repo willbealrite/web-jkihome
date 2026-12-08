@@ -13,6 +13,10 @@ import AdminServiceSchedulesPage from './pages/admin/AdminServiceSchedulesPage'
 import AdminSermonsPage from './pages/admin/AdminSermonsPage'
 import AdminGalleryPage from './pages/admin/AdminGalleryPage'
 import AdminAnnouncementsPage from './pages/admin/AdminAnnouncementsPage'
+import AdminHomepageSettingsPage from './pages/admin/AdminHomepageSettingsPage'
+import AdminChurchSettingsPage from './pages/admin/AdminChurchSettingsPage'
+import AdminChurchDocumentsPage from './pages/admin/AdminChurchDocumentsPage'
+import AdminMediaLibraryPage from './pages/admin/AdminMediaLibraryPage'
 import ProtectedAdminRoute from './components/admin/ProtectedAdminRoute'
 import { AdminAuthProvider } from './contexts/AdminAuthContext.jsx'
 import HomePage from './pages/HomePage'
@@ -62,6 +66,10 @@ function App() {
           <Route path="sermons" element={<AdminSermonsPage />} />
           <Route path="gallery" element={<AdminGalleryPage />} />
           <Route path="announcements" element={<AdminAnnouncementsPage />} />
+          <Route path="homepage-settings" element={<AdminHomepageSettingsPage />} />
+          <Route path="church-settings" element={<AdminChurchSettingsPage />} />
+          <Route path="church-documents" element={<AdminChurchDocumentsPage />} />
+          <Route path="media-library" element={<AdminMediaLibraryPage />} />
         </Route>
       </Route>
 

@@ -16,8 +16,7 @@ function formatBytes(value) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-function GalleryPhotosManager({ accessToken, albums }) {
-  const [scope, setScope] = useState('all')
+function GalleryPhotosManager({ accessToken }) {
   const [searchInput, setSearchInput] = useState('')
   const [appliedSearch, setAppliedSearch] = useState('')
   const [page, setPage] = useState(1)
@@ -29,10 +28,8 @@ function GalleryPhotosManager({ accessToken, albums }) {
     total_pages: 0,
   })
   const [selectedIds, setSelectedIds] = useState([])
-  const [selectedAlbumId, setSelectedAlbumId] = useState('')
   const [isLoading, setIsLoading] = useState(true)
   const [isUploading, setIsUploading] = useState(false)
-  const [isAssigning, setIsAssigning] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
   const [uploadProgress, setUploadProgress] = useState('')
   const [error, setError] = useState('')
@@ -55,16 +52,12 @@ function GalleryPhotosManager({ accessToken, albums }) {
 
       if (appliedSearch) params.set('search', appliedSearch)
 
-      const endpoint = scope === 'unassigned'
-        ? ENDPOINTS.gallery.adminUnassignedPhotos
-        : ENDPOINTS.gallery.adminPhotos
-
-      const response = await apiRequest(`${endpoint}?${params.toString()}`, {
+      const response = await apiRequest(`${ENDPOINTS.media.admin}?${params.toString()}`, {
         token: accessToken,
       })
 
       if (!Array.isArray(response?.data?.items)) {
-        throw new Error('Format daftar foto Gallery dari server tidak valid.')
+        throw new Error('Format daftar media dari server tidak valid.')
       }
 
       setItems(response.data.items)
@@ -75,25 +68,16 @@ function GalleryPhotosManager({ accessToken, albums }) {
         total_pages: 1,
       })
     } catch (requestError) {
-      setError(requestError.message || 'Gagal memuat foto Gallery.')
+      setError(requestError.message || 'Gagal memuat Media Library.')
     } finally {
       setIsLoading(false)
     }
-  }, [accessToken, appliedSearch, page, scope])
+  }, [accessToken, appliedSearch, page])
 
   useEffect(() => {
     Promise.resolve().then(() => loadPhotos())
   }, [loadPhotos])
 
-  const effectiveAlbumId = selectedAlbumId || albums[0]?.id || ''
-
-  function changeScope(nextScope) {
-    setScope(nextScope)
-    setPage(1)
-    setSelectedIds([])
-    setMessage('')
-    setError('')
-  }
 
   function handleSearch(event) {
     event.preventDefault()
@@ -192,50 +176,6 @@ function GalleryPhotosManager({ accessToken, albums }) {
     }
   }
 
-  async function handleAssignToAlbum() {
-    if (!effectiveAlbumId || selectedItems.length === 0) return
-
-    const targetAlbum = albums.find((album) => album.id === effectiveAlbumId)
-
-    if (!targetAlbum) {
-      setError('Album tujuan tidak ditemukan.')
-      return
-    }
-
-    const mediaIds = selectedItems
-      .filter((item) => !item.gallery_albums?.some(
-        (album) => album.id === effectiveAlbumId,
-      ))
-      .map((item) => item.id)
-
-    if (mediaIds.length === 0) {
-      setMessage('Semua foto yang dipilih sudah berada di album tersebut.')
-      return
-    }
-
-    setIsAssigning(true)
-    setError('')
-    setMessage('')
-
-    try {
-      await apiRequest(
-        `${ENDPOINTS.gallery.adminAlbums}/${effectiveAlbumId}/media`,
-        {
-          method: 'POST',
-          token: accessToken,
-          body: { media_ids: mediaIds },
-        },
-      )
-
-      setMessage(`${mediaIds.length} foto berhasil ditambahkan ke album "${targetAlbum.title}".`)
-      setSelectedIds([])
-      await loadPhotos()
-    } catch (requestError) {
-      setError(requestError.message || 'Gagal memasukkan foto ke album.')
-    } finally {
-      setIsAssigning(false)
-    }
-  }
 
   async function handleDeleteSelected() {
     if (selectedItems.length === 0) return
@@ -319,11 +259,11 @@ function GalleryPhotosManager({ accessToken, albums }) {
             MEDIA LIBRARY
           </p>
           <h2 className="mt-2 font-heading text-xl font-bold text-warm-white">
-            Pengelolaan Semua Foto
+            Pengelolaan Aset Media
           </h2>
           <p className="mt-1 text-sm leading-6 text-silver">
-            Kelola seluruh foto, masukkan foto ke album, unggah gambar baru,
-            atau ajukan penghapusan media.
+            Kelola seluruh aset media, unggah file baru, cari file, pantau
+            penggunaan di album, dan hapus media yang tidak diperlukan.
           </p>
         </div>
 
@@ -333,7 +273,7 @@ function GalleryPhotosManager({ accessToken, albums }) {
           disabled={isLoading || isUploading || isDeleting}
           className={buttonClass}
         >
-          Refresh Foto
+          Refresh Media
         </button>
       </div>
 
@@ -355,27 +295,6 @@ function GalleryPhotosManager({ accessToken, albums }) {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => changeScope('all')}
-          className={scope === 'all'
-            ? 'rounded-md bg-gold px-4 py-2 text-sm font-bold text-charcoal'
-            : buttonClass}
-        >
-          Semua Foto
-        </button>
-        <button
-          type="button"
-          onClick={() => changeScope('unassigned')}
-          className={scope === 'unassigned'
-            ? 'rounded-md bg-gold px-4 py-2 text-sm font-bold text-charcoal'
-            : buttonClass}
-        >
-          Belum Masuk Album
-        </button>
-      </div>
-
       <form onSubmit={handleSearch} className="flex flex-col gap-2 sm:flex-row">
         <input
           type="search"
@@ -386,7 +305,7 @@ function GalleryPhotosManager({ accessToken, albums }) {
           className="min-w-0 flex-1 rounded-md border border-white/10 bg-black/20 px-4 py-2.5 text-sm text-warm-white outline-none focus:border-gold"
         />
         <button type="submit" className={buttonClass}>
-          Cari Foto
+          Cari Media
         </button>
       </form>
 
@@ -395,7 +314,7 @@ function GalleryPhotosManager({ accessToken, albums }) {
           <span className="font-semibold text-warm-white">
             {pagination.total_items || 0}
           </span>{' '}
-          foto ditemukan
+          file ditemukan
           <span className="mx-2 text-white/20">|</span>
           {selectedIds.length} dipilih
         </div>
@@ -414,7 +333,7 @@ function GalleryPhotosManager({ accessToken, albums }) {
 
       <div className="flex flex-wrap items-center gap-2">
         <label className="inline-flex cursor-pointer items-center rounded-md bg-gold px-4 py-2.5 text-sm font-bold text-charcoal transition hover:bg-gold/90">
-          {isUploading ? 'Mengunggah...' : '+ Upload Foto'}
+          {isUploading ? 'Mengunggah...' : '+ Upload Media'}
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
@@ -439,37 +358,14 @@ function GalleryPhotosManager({ accessToken, albums }) {
       {selectedIds.length > 0 && (
         <div className="flex flex-col gap-3 rounded-lg border border-gold/20 bg-gold/5 p-4">
           <p className="text-sm font-semibold text-warm-white">
-            Aksi untuk {selectedIds.length} foto terpilih
+            Aksi untuk {selectedIds.length} file terpilih
           </p>
 
           <div className="flex flex-col gap-2 sm:flex-row">
-            <select
-              value={effectiveAlbumId}
-              onChange={(event) => setSelectedAlbumId(event.target.value)}
-              aria-label="Pilih album tujuan"
-              className="min-w-0 flex-1 rounded-md border border-white/10 bg-charcoal px-3 py-2.5 text-sm text-warm-white outline-none focus:border-gold"
-            >
-              <option value="">Pilih album tujuan...</option>
-              {albums.map((album) => (
-                <option key={album.id} value={album.id}>
-                  {album.title}
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="button"
-              onClick={handleAssignToAlbum}
-              disabled={!effectiveAlbumId || isAssigning || isDeleting}
-              className={buttonClass}
-            >
-              {isAssigning ? 'Memasukkan...' : 'Masukkan ke Album'}
-            </button>
-
             <button
               type="button"
               onClick={handleDeleteSelected}
-              disabled={isDeleting || isAssigning || isUploading}
+              disabled={isDeleting || isUploading}
               className="rounded-md border border-red-400/30 px-4 py-2.5 text-sm font-semibold text-red-300 transition hover:bg-red-400/10 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isDeleting ? 'Memproses...' : 'Hapus Foto'}
@@ -480,7 +376,7 @@ function GalleryPhotosManager({ accessToken, albums }) {
 
       {isLoading ? (
         <div className="rounded-lg border border-white/10 p-10 text-center text-sm text-silver">
-          Memuat Media Library...
+          Memuat aset Media Library...
         </div>
       ) : items.length === 0 ? (
         <div className="rounded-lg border border-dashed border-white/15 p-10 text-center">

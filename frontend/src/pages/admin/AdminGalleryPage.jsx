@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiRequest } from '../../services/api'
 import { ENDPOINTS } from '../../services/endpoints'
 import { useAdminAuth } from '../../contexts/useAdminAuth'
-import GalleryPhotosManager from '../../components/admin/GalleryPhotosManager'
 
 const inputClass = 'w-full rounded-md border border-white/10 bg-black/20 px-4 py-3 text-sm text-warm-white outline-none transition focus:border-gold'
 const buttonClass = 'rounded-md border border-white/15 px-4 py-2.5 text-sm font-semibold text-silver transition hover:border-gold/50 hover:text-warm-white disabled:cursor-not-allowed disabled:opacity-50'
@@ -579,7 +578,6 @@ function AdminGalleryPage() {
         ))}
       </section>
 
-      <GalleryPhotosManager accessToken={accessToken} albums={albums} />
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
