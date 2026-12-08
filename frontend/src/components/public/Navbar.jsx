@@ -46,7 +46,7 @@ function Navbar() {
         </Link>
 
         {/* DESKTOP NAVIGATION */}
-        <div className="hidden items-center gap-5 xl:flex">
+        <div className="hidden items-center gap-3 2xl:flex">
           {navigation.map((item) => (
             <NavLink
               key={item.to}
@@ -59,36 +59,38 @@ function Navbar() {
           ))}
         </div>
 
-        {/* VISIT US HEADER BUTTON */}
-        {!menuOpen && (
-          <Link
-            to="/contact"
-            className="btn btn-primary shrink-0 inline-flex text-base"
-          >
-            Visit Us
-          </Link>
-        )}
+        {/* RIGHT ACTIONS */}
+        <div className="flex shrink-0 items-center gap-3">
+          {!menuOpen && (
+            <Link
+              to="/contact"
+              className="btn btn-primary inline-flex text-base"
+            >
+              Visit Us
+            </Link>
+          )}
 
-        {/* MOBILE MENU BUTTON */}
-        <button
-          type="button"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-white/15 text-warm-white transition hover:border-gold hover:text-gold xl:hidden"
-          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-navigation"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span className="text-2xl leading-none">
-            {menuOpen ? '×' : '☰'}
-          </span>
-        </button>
+          {/* MOBILE MENU BUTTON */}
+          <button
+            type="button"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-white/15 text-warm-white transition hover:border-gold hover:text-gold 2xl:hidden"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <span className="text-2xl leading-none">
+              {menuOpen ? '×' : '☰'}
+            </span>
+          </button>
+        </div>
       </nav>
 
       {/* MOBILE NAVIGATION */}
       {menuOpen && (
         <div
           id="mobile-navigation"
-          className="border-t border-white/10 bg-charcoal px-6 py-5 xl:hidden"
+          className="border-t border-white/10 bg-charcoal px-6 py-5 2xl:hidden"
         >
           <div className="container-wide flex flex-col">
             {navigation.map((item) => (
