@@ -94,6 +94,12 @@ export default function AdminChurchSettingsPage() {
   const { accessToken } = useAdminAuth()
   const [form, setForm] = useState(EMPTY_FORM)
   const [media, setMedia] = useState([])
+  const [serviceSchedules, setServiceSchedules] = useState([])
+  const [scheduleForm, setScheduleForm] = useState({ title: '', schedule_info: '' })
+  const [editingSchedule, setEditingSchedule] = useState(null)
+  const [scheduleFormOpen, setScheduleFormOpen] = useState(false)
+  const [savingSchedule, setSavingSchedule] = useState(false)
+  const [busyScheduleId, setBusyScheduleId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [savingSection, setSavingSection] = useState('')
   const [error, setError] = useState('')
@@ -105,7 +111,7 @@ export default function AdminChurchSettingsPage() {
     setError('')
 
     try {
-      const [settings, mediaResponse] = await Promise.all([
+      const [settings, mediaResponse, schedulesResponse] = await Promise.all([
         getAdminChurchSettings({ token: accessToken, signal }),
         (() => {
           const params = new URLSearchParams({
@@ -121,6 +127,10 @@ export default function AdminChurchSettingsPage() {
             signal,
           })
         })(),
+        apiRequest(ENDPOINTS.serviceSchedules.admin, {
+          token: accessToken,
+          signal,
+        }),
       ])
 
       if (!settings || typeof settings !== 'object') {
@@ -131,8 +141,13 @@ export default function AdminChurchSettingsPage() {
         throw new Error('Format Media Library tidak valid.')
       }
 
+      if (!Array.isArray(schedulesResponse?.data)) {
+        throw new Error('Format daftar Jadwal Ibadah dari server tidak valid.')
+      }
+
       setForm(mapSettingsToForm(settings))
       setMedia(mediaResponse.data.items)
+      setServiceSchedules(schedulesResponse.data)
       setUpdatedAt(settings.updatedAt || null)
     } catch (err) {
       if (err.name !== 'AbortError') {
@@ -189,6 +204,119 @@ export default function AdminChurchSettingsPage() {
       ...current,
       [field]: current[field].filter((_, itemIndex) => itemIndex !== index),
     }))
+  }
+
+  function openScheduleForm(item = null) {
+    setEditingSchedule(item)
+    setScheduleForm({
+      title: item?.title || '',
+      schedule_info: item?.schedule_info || '',
+    })
+    setScheduleFormOpen(true)
+    setError('')
+    setMessage('')
+  }
+
+  async function handleScheduleSubmit(event) {
+    event.preventDefault()
+    if (!scheduleForm.title.trim() || !scheduleForm.schedule_info.trim()) {
+      setError('Nama dan informasi jadwal ibadah wajib diisi.')
+      return
+    }
+
+    setSavingSchedule(true)
+    setError('')
+    setMessage('')
+
+    try {
+      const isEditing = Boolean(editingSchedule)
+
+      await apiRequest(
+        isEditing
+          ? `${ENDPOINTS.serviceSchedules.admin}/${editingSchedule.id}`
+          : ENDPOINTS.serviceSchedules.admin,
+        {
+          method: isEditing ? 'PATCH' : 'POST',
+          token: accessToken,
+          body: {
+            title: scheduleForm.title.trim(),
+            schedule_info: scheduleForm.schedule_info.trim(),
+          },
+        },
+      )
+
+      const response = await apiRequest(ENDPOINTS.serviceSchedules.admin, {
+        token: accessToken,
+      })
+
+      setServiceSchedules(response.data)
+      setScheduleFormOpen(false)
+      setEditingSchedule(null)
+      setScheduleForm({ title: '', schedule_info: '' })
+      setMessage(isEditing
+        ? 'Jadwal ibadah berhasil diperbarui.'
+        : 'Jadwal ibadah berhasil ditambahkan.')
+    } catch (err) {
+      setError(err.message || 'Gagal menyimpan jadwal ibadah.')
+    } finally {
+      setSavingSchedule(false)
+    }
+  }
+
+  async function toggleScheduleActive(item) {
+    setBusyScheduleId(item.id)
+    setError('')
+    setMessage('')
+
+    try {
+      await apiRequest(`${ENDPOINTS.serviceSchedules.admin}/${item.id}`, {
+        method: 'PATCH',
+        token: accessToken,
+        body: { is_active: !item.is_active },
+      })
+
+      const response = await apiRequest(ENDPOINTS.serviceSchedules.admin, {
+        token: accessToken,
+      })
+
+      setServiceSchedules(response.data)
+      setMessage(item.is_active
+        ? 'Jadwal ibadah berhasil dinonaktifkan.'
+        : 'Jadwal ibadah berhasil diaktifkan.')
+    } catch (err) {
+      setError(err.message || 'Gagal mengubah status jadwal.')
+    } finally {
+      setBusyScheduleId(null)
+    }
+  }
+
+  async function deleteSchedule(item) {
+    const confirmed = window.confirm(
+      `Hapus jadwal "${item.title}"? Tindakan ini tidak dapat dibatalkan.`,
+    )
+    if (!confirmed) return
+
+    setBusyScheduleId(item.id)
+    setError('')
+    setMessage('')
+
+    try {
+      await apiRequest(`${ENDPOINTS.serviceSchedules.admin}/${item.id}`, {
+        method: 'DELETE',
+        token: accessToken,
+      })
+
+      const response = await apiRequest(ENDPOINTS.serviceSchedules.admin, {
+        token: accessToken,
+      })
+
+      setServiceSchedules(response.data)
+      setMessage('Jadwal ibadah berhasil dihapus.')
+    } catch (err) {
+      setError(err.message || 'Gagal menghapus jadwal ibadah.')
+    } finally {
+      setBusyScheduleId(null)
+    }
   }
 
   async function handleSave(section) {
@@ -338,6 +466,122 @@ export default function AdminChurchSettingsPage() {
             ))}
             <button type="button" onClick={() => addArrayItem('ministries')} className={SECONDARY}>+ Tambah Pelayanan</button>
           </Section>
+
+          <section className="space-y-5 rounded-xl border border-white/10 bg-white/2 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold text-white">Jadwal Ibadah</h2>
+                <p className="mt-1 text-sm text-silver">
+                  Kelola jadwal ibadah yang ditampilkan pada halaman Services.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => openScheduleForm()}
+                className={PRIMARY}
+              >
+                + Tambah Jadwal
+              </button>
+            </div>
+
+            {scheduleFormOpen && (
+              <form onSubmit={handleScheduleSubmit} className="space-y-4 rounded-lg border border-white/10 p-4">
+                <h3 className="font-semibold text-white">
+                  {editingSchedule ? 'Edit Jadwal Ibadah' : 'Tambah Jadwal Ibadah'}
+                </h3>
+
+                <Field label="Nama Ibadah" htmlFor="schedule-title">
+                  <input
+                    id="schedule-title"
+                    value={scheduleForm.title}
+                    onChange={(e) => setScheduleForm((prev) => ({ ...prev, title: e.target.value }))}
+                    className={INPUT}
+                    placeholder="Contoh: Ibadah Minggu"
+                    maxLength={200}
+                    required
+                  />
+                </Field>
+
+                <Field label="Informasi Jadwal" htmlFor="schedule-info">
+                  <textarea
+                    id="schedule-info"
+                    rows={2}
+                    value={scheduleForm.schedule_info}
+                    onChange={(e) => setScheduleForm((prev) => ({ ...prev, schedule_info: e.target.value }))}
+                    className={INPUT}
+                    placeholder="Contoh: Setiap Minggu, pukul 09.00 WIB"
+                    required
+                  />
+                </Field>
+
+                <div className="flex flex-wrap gap-2">
+                  <button type="submit" disabled={savingSchedule} className={PRIMARY}>
+                    {savingSchedule ? 'Menyimpan...' : editingSchedule ? 'Simpan Perubahan' : 'Tambah Jadwal'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setScheduleFormOpen(false)
+                      setEditingSchedule(null)
+                      setScheduleForm({ title: '', schedule_info: '' })
+                    }}
+                    className={SECONDARY}
+                  >
+                    Batal
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {serviceSchedules.length === 0 ? (
+              <p className="rounded-lg border border-dashed border-white/15 p-5 text-sm text-silver">
+                Belum ada jadwal ibadah. Klik Tambah Jadwal untuk membuat jadwal baru.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {serviceSchedules.map((item) => (
+                  <div key={item.id} className="flex flex-col gap-4 rounded-lg border border-white/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-semibold text-white">{item.title}</h3>
+                        <span className={`rounded-full px-2 py-1 text-xs ${item.is_active ? 'bg-green-500/10 text-green-400' : 'bg-white/10 text-silver'}`}>
+                          {item.is_active ? 'Aktif' : 'Nonaktif'}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-sm text-silver">{item.schedule_info}</p>
+                    </div>
+
+                    <div className="flex shrink-0 flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openScheduleForm(item)}
+                        className={SECONDARY}
+                        disabled={busyScheduleId === item.id}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleScheduleActive(item)}
+                        className={SECONDARY}
+                        disabled={busyScheduleId === item.id}
+                      >
+                        {busyScheduleId === item.id ? 'Memproses...' : item.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteSchedule(item)}
+                        className={SECONDARY}
+                        disabled={busyScheduleId === item.id}
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
 
           <Section title="Kontak & Lokasi" description="Informasi yang digunakan pengunjung untuk menghubungi dan menemukan gereja." onSave={() => handleSave('contact')} saving={savingSection === 'contact'}>
             <Field label="Alamat Gereja" htmlFor="church-address">

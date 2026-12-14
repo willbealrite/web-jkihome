@@ -1,22 +1,65 @@
 import { Link } from 'react-router'
 import { demoVisuals } from '../assets/jki_home_demo_visuals'
-
-const visitInformation = [
-  {
-    number: '01',
-    label: 'OUR LOCATION',
-    title: 'Visit Our Church',
-    description: 'Ruko Sentra Niaga Blok SN 5.10 / 36, Harapan Indah, Bekasi, Indonesia.',
-  },
-  {
-    number: '02',
-    label: 'SUNDAY SERVICE',
-    title: 'Ibadah Minggu',
-    description: 'Setiap hari Minggu, pukul 09.00 WIB.',
-  },
-]
+import { usePublicContent } from '../hooks/usePublicContent'
 
 function ContactPage() {
+  const { churchSettings, serviceSchedules } = usePublicContent()
+
+  const address =
+    churchSettings?.address?.trim() || ''
+
+  const phone =
+    churchSettings?.phone?.trim() || ''
+
+  const whatsapp =
+    churchSettings?.whatsapp?.trim() || ''
+
+  const email =
+    churchSettings?.email?.trim() || ''
+
+  const googleMapsUrl =
+    churchSettings?.googleMapsUrl?.trim() || ''
+
+  const socialMedia = [
+    {
+      label: 'Instagram',
+      url: churchSettings?.socialMedia?.instagram?.trim() || '',
+    },
+    {
+      label: 'Facebook',
+      url: churchSettings?.socialMedia?.facebook?.trim() || '',
+    },
+    {
+      label: 'YouTube',
+      url: churchSettings?.socialMedia?.youtube?.trim() || '',
+    },
+    {
+      label: 'TikTok',
+      url: churchSettings?.socialMedia?.tiktok?.trim() || '',
+    },
+  ].filter((item) => item.url)
+
+  const schedules = Array.isArray(serviceSchedules)
+    ? serviceSchedules
+    : []
+
+  const visitInformation = [
+    ...(address
+      ? [{
+          number: '01',
+          label: 'OUR LOCATION',
+          title: 'Visit Our Church',
+          description: address,
+        }]
+      : []),
+    ...schedules.map((item, index) => ({
+      number: String(index + (address ? 2 : 1)).padStart(2, '0'),
+      label: 'WEEKLY GATHERING',
+      title: item.title,
+      description: item.schedule_info,
+    })),
+  ]
+
   return (
     <>
       {/* HERO */}
@@ -69,34 +112,36 @@ function ContactPage() {
             </p>
           </div>
 
-          <div className="mt-14 grid gap-5 md:grid-cols-3">
-            {visitInformation.map((item) => (
-              <article
-                key={item.number}
-                className="surface-card flex flex-col p-7 transition duration-300 hover:-translate-y-1 hover:border-gold/50 sm:p-8"
-              >
-                <span className="text-sm font-bold tracking-widest text-gold">
-                  {item.number}
-                </span>
+          {visitInformation.length > 0 && (
+            <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {visitInformation.map((item) => (
+                <article
+                  key={`${item.number}-${item.title}`}
+                  className="surface-card flex flex-col p-7 transition duration-300 hover:-translate-y-1 hover:border-gold/50 sm:p-8"
+                >
+                  <span className="text-sm font-bold tracking-widest text-gold">
+                    {item.number}
+                  </span>
 
-                <p className="mt-10 text-xs font-semibold tracking-widest text-silver">
-                  {item.label}
-                </p>
+                  <p className="mt-10 text-xs font-semibold tracking-widest text-silver">
+                    {item.label}
+                  </p>
 
-                <h3 className="mt-4 font-heading text-xl font-bold text-warm-white">
-                  {item.title}
-                </h3>
+                  <h3 className="mt-4 font-heading text-xl font-bold text-warm-white">
+                    {item.title}
+                  </h3>
 
-                <p className="mt-4 flex-1 text-sm leading-7 text-silver">
-                  {item.description}
-                </p>
-              </article>
-            ))}
-          </div>
+                  <p className="mt-4 flex-1 text-sm leading-7 text-silver">
+                    {item.description}
+                  </p>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* CHURCH ADDRESS */}
+      {/* CHURCH ADDRESS & CONTACT */}
       <section className="section-spacing bg-black">
         <div className="container-shell grid gap-12 lg:grid-cols-2 lg:items-center">
           <div>
@@ -119,21 +164,130 @@ function ContactPage() {
               Visit Our Location
             </h3>
 
-            <address className="mt-6 space-y-2 text-sm not-italic leading-7 text-silver">
-              <p>Ruko Sentra Niaga Blok SN 5.10 / 36</p>
-              <p>Harapan Indah, Bekasi</p>
-              <p>Indonesia</p>
-            </address>
+            {address && (
+              <address className="mt-6 text-sm not-italic leading-7 text-silver">
+                {address}
+              </address>
+            )}
 
-            <a
-              href="https://maps.app.goo.gl/bC5jsj5u21ebcphy5"
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-primary mt-8"
-            >
-              Get Directions
-              <span aria-hidden="true">↗</span>
-            </a>
+            {googleMapsUrl && (
+              <a
+                href={googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary mt-8"
+              >
+                Get Directions
+                <span aria-hidden="true">↗</span>
+              </a>
+            )}
+
+            {(phone || whatsapp || email) && (
+              <div className="mt-9 border-t border-white/10 pt-7">
+                <h4 className="font-heading text-lg font-bold text-warm-white">
+                  Contact Information
+                </h4>
+
+                <div className="mt-5 space-y-4 text-sm text-silver">
+                  {phone && (
+                    <a href={`tel:${phone}`} className="flex items-center gap-3 transition hover:text-gold">
+                      <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                        <rect x="5" y="2" width="14" height="20" rx="2" />
+                        <path d="M10 18h4" />
+                      </svg>
+                      {phone}
+                    </a>
+                  )}
+
+                  {whatsapp && (
+                    <a
+                      href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="WhatsApp JKI Home Church"
+                      className="flex items-center gap-3 transition hover:text-gold"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 text-[#25D366]" fill="currentColor" aria-hidden="true">
+                        <path d="M20.5 3.5A11.8 11.8 0 0 0 2 17.7L.5 23.5l6-1.6a11.8 11.8 0 0 0 14-18.4ZM12 21a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.5.9.9-3.4-.2-.4A9.8 9.8 0 1 1 12 21Zm5.4-7.3c-.3-.2-1.7-.9-2-1-.3-.1-.5-.2-.7.2l-.9 1c-.2.2-.3.2-.6.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.6-2c-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.6l-.9-2.1c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.6.1-.9.4-.3.4-1.2 1.2-1.2 2.8s1.2 3.2 1.4 3.4c.2.2 2.4 3.7 5.8 5 .8.3 1.4.5 1.9.6.8.2 1.5.2 2 .1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.2-.3-.3-.6-.5Z" />
+                      </svg>
+                      {whatsapp}
+                    </a>
+                  )}
+
+                  {email && (
+                    <a
+                      href={`mailto:${email}`}
+                      aria-label="Email JKI Home Church"
+                      className="flex items-center gap-3 transition hover:text-gold"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-warm-white" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2" />
+                        <path d="m3 7 9 6 9-6" />
+                      </svg>
+                      {email}
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {socialMedia.length > 0 && (
+              <div className="mt-9 border-t border-white/10 pt-7">
+                <h4 className="font-heading text-lg font-bold text-warm-white">
+                  Connect With Us
+                </h4>
+
+                <div className="mt-5 flex items-center gap-4">
+                  {socialMedia.map((item) => {
+                    const icons = {
+                      Instagram: (
+                        <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <rect x="3" y="3" width="18" height="18" rx="5" />
+                          <circle cx="12" cy="12" r="4" />
+                          <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" />
+                        </svg>
+                      ),
+                      Facebook: (
+                        <svg viewBox="0 0 24 24" className="h-7 w-7" fill="currentColor" aria-hidden="true">
+                          <path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8h3.4Z" />
+                        </svg>
+                      ),
+                      YouTube: (
+                        <svg viewBox="0 0 24 24" className="h-7 w-7" fill="currentColor" aria-hidden="true">
+                          <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.2 3.6-6.2 3.6Z" />
+                        </svg>
+                      ),
+                      TikTok: (
+                        <svg viewBox="0 0 24 24" className="h-7 w-7" fill="currentColor" aria-hidden="true">
+                          <path d="M19.6 7.2a6.8 6.8 0 0 1-4.1-1.4v9.1a6.1 6.1 0 1 1-5.3-6.1v3.2a2.9 2.9 0 1 0 2.1 2.8V2h3.2c.2 2.1 1.8 3.8 4.1 4.1v1.1Z" />
+                        </svg>
+                      ),
+                    }
+
+                    const colors = {
+                      Instagram: 'hover:text-[#E1306C]',
+                      Facebook: 'hover:text-[#1877F2]',
+                      YouTube: 'hover:text-[#FF0000]',
+                      TikTok: 'hover:text-[#00F2EA]',
+                    }
+
+                    return (
+                      <a
+                        key={item.label}
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={item.label}
+                        title={item.label}
+                        className={`text-silver transition duration-200 hover:-translate-y-1 ${colors[item.label] || 'hover:text-gold'}`}
+                      >
+                        {icons[item.label]}
+                      </a>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

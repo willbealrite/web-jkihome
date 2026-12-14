@@ -25,6 +25,14 @@ export async function getServiceSchedules() {
   return Array.isArray(response?.data) ? response.data : []
 }
 
+export async function getSpeakerFlyers({ signal } = {}) {
+  const response = await apiRequest(ENDPOINTS.speakerFlyers.public, {
+    signal,
+  })
+
+  return Array.isArray(response?.data) ? response.data : []
+}
+
 export async function getDevotionals({ signal } = {}) {
   const response = await apiRequest(ENDPOINTS.devotionals.list, {
     signal,

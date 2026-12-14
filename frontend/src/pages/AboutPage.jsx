@@ -1,35 +1,20 @@
 import { Link } from 'react-router'
+import { usePublicContent } from '../hooks/usePublicContent'
 import { demoVisuals } from '../assets/jki_home_demo_visuals'
 import leadPastorImage from '../assets/lead-pastor/lead-pastor.png'
 
-const values = [
-  {
-    number: '01',
-    title: 'Faith',
-    description:
-      'Membangun kehidupan yang berakar dalam iman kepada Yesus Kristus.',
-  },
-  {
-    number: '02',
-    title: 'Worship',
-    description:
-      'Menghidupi penyembahan kepada Tuhan melalui seluruh kehidupan.',
-  },
-  {
-    number: '03',
-    title: 'Community',
-    description:
-      'Bertumbuh bersama dalam kasih, persekutuan, dan kepedulian.',
-  },
-  {
-    number: '04',
-    title: 'Purpose',
-    description:
-      'Menggunakan kehidupan dan talenta untuk melayani Tuhan.',
-  },
-]
-
 function AboutPage() {
+  const { churchSettings } = usePublicContent()
+  const values = Array.isArray(churchSettings?.coreValues)
+    ? churchSettings.coreValues
+    : []
+
+  const affiliation = churchSettings?.affiliation
+  const affiliationName = affiliation?.name?.trim() || ''
+  const affiliationLogo = affiliation?.logoUrl || ''
+  const affiliationDescription = affiliation?.description?.trim() || ''
+  const affiliationWebsite = affiliation?.website?.trim() || ''
+
   return (
     <>
       {/* ABOUT HERO */}
@@ -145,7 +130,7 @@ function AboutPage() {
       </p>
 
       <p className="mt-8 max-w-lg text-sm leading-8 text-white/65 md:text-base">
-        Together serve JKI Home Church with a heart for faith, spiritual growth, and building a community that grows in Christ and serves with love.
+        Together serving God through JKI Home Church with a humble heart for faith and spiritual growth, building a community that grows in Christ and serves with love.
       </p>
     </div>
 
@@ -178,8 +163,8 @@ function AboutPage() {
                 Vision
               </h3>
 
-              <p className="mt-5 text-sm leading-8 text-silver">
-                Visi resmi JKI Home Church akan ditampilkan di bagian ini.
+              <p className="mt-5 whitespace-pre-line text-sm leading-8 text-silver">
+                {churchSettings?.vision?.trim() || 'Visi resmi JKI Home Church akan ditampilkan di bagian ini.'}
               </p>
             </article>
 
@@ -192,8 +177,8 @@ function AboutPage() {
                 Mission
               </h3>
 
-              <p className="mt-5 text-sm leading-8 text-silver">
-                Misi resmi JKI Home Church akan ditampilkan di bagian ini.
+              <p className="mt-5 whitespace-pre-line text-sm leading-8 text-silver">
+                {churchSettings?.mission?.trim() || 'Misi resmi JKI Home Church akan ditampilkan di bagian ini.'}
               </p>
             </article>
           </div>
@@ -218,13 +203,17 @@ function AboutPage() {
           </div>
 
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {values.map((value) => (
+            {values.length === 0 ? (
+              <p className="text-sm leading-7 text-silver">
+                Core Values akan ditampilkan setelah data diisi melalui Admin Church Settings.
+              </p>
+            ) : values.map((value, index) => (
               <article
-                key={value.number}
+                key={`${index}-${value.title}`}
                 className="surface-card flex min-h-64 flex-col p-7 transition duration-300 hover:-translate-y-1 hover:border-gold/50"
               >
                 <span className="font-heading text-sm font-bold tracking-widest text-gold">
-                  {value.number}
+                  {String(index + 1).padStart(2, '0')}
                 </span>
 
                 <div className="mt-auto pt-10">
@@ -241,6 +230,76 @@ function AboutPage() {
           </div>
         </div>
       </section>
+
+      {/* CHURCH AFFILIATION */}
+      {(affiliationName || affiliationLogo || affiliationDescription || affiliationWebsite) && (
+        <section className="section-spacing bg-black">
+          <div className="container-wide">
+            <div className="max-w-2xl">
+              <p className="section-label">OUR CHURCH AFFILIATION</p>
+
+              <h2 className="section-title mt-5">
+                Connected in
+                <span className="block text-gold">Faith and Fellowship.</span>
+              </h2>
+            </div>
+
+            <div className="surface-card mt-12 grid items-center gap-10 p-8 sm:p-10 lg:grid-cols-[280px_1fr] lg:gap-14">
+              {affiliationLogo && (
+                <div className="flex min-h-52 items-center justify-center rounded-xl bg-white p-6">
+                  <img
+                    src={affiliationLogo}
+                    alt={affiliationName || 'Logo afiliasi gereja'}
+                    className="max-h-56 w-full object-contain"
+                  />
+                </div>
+              )}
+
+              <div>
+                <p className="text-xs font-bold tracking-[0.2em] text-gold">
+                  CHURCH ORGANIZATION
+                </p>
+
+                {affiliationName && (
+                  <h3 className="mt-4 font-heading text-2xl font-bold text-warm-white sm:text-3xl">
+                    {affiliationName}
+                  </h3>
+                )}
+
+                {affiliationDescription && (
+                  <p className="mt-5 whitespace-pre-line text-sm leading-8 text-silver">
+                    {affiliationDescription}
+                  </p>
+                )}
+
+                <div className="mt-8 flex flex-wrap gap-3">
+                  {affiliationWebsite && (
+                    <a
+                      href={affiliationWebsite}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-primary"
+                    >
+                      Visit Official Website
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+
+                  <a
+                    href="https://pgi.or.id/synod/detail?id=89"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center rounded-full border border-white/20 px-5 py-3 text-sm font-semibold text-warm-white transition hover:border-gold hover:text-gold"
+                  >
+                    View PGI Profile
+                    <span aria-hidden="true" className="ml-2">↗</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* VISIT US */}
       <section className="relative isolate overflow-hidden bg-black">

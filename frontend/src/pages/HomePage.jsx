@@ -29,7 +29,7 @@ function HomePage() {
     churchSettings,
     homepageSettings,
     currentTheme,
-    serviceSchedules,
+    speakerFlyers,
     devotionals,
     sermons,
     announcements,
@@ -210,32 +210,24 @@ function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {serviceSchedules.map((service, index) => (
-              <article
-                key={service.id}
-                className="group surface-card flex min-h-72 flex-col p-7 transition duration-300 hover:-translate-y-1 hover:border-gold/50"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-heading text-sm font-bold tracking-widest text-gold">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="text-xl text-gold/50 transition group-hover:translate-x-1 group-hover:text-gold">
-                    ↗
-                  </span>
-                </div>
-
-                <div className="mt-auto pt-12">
-                  <h3 className="font-heading text-xl font-bold text-warm-white">
-                    {service.title}
-                  </h3>
-                  <p className="mt-4 text-sm leading-7 text-silver">
-                    {service.schedule_info}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
+          {speakerFlyers.length > 0 ? (
+            <div className="mt-14">
+              <img
+                src={speakerFlyers[0].asset_url}
+                alt={
+                  speakerFlyers[0].alt_text ||
+                  speakerFlyers[0].file_name ||
+                  'JKI Home Church E-Flyer'
+                }
+                loading="lazy"
+                className="mx-auto h-auto max-h-[70vh] w-full rounded-xl bg-black/30 object-contain"
+              />
+            </div>
+          ) : (
+            <p className="mt-14 text-sm text-silver">
+              Belum ada E-Flyer yang tersedia.
+            </p>
+          )}
         </div>
       </section>
       )}

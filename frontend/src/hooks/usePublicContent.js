@@ -4,6 +4,7 @@ import {
   getHomepageSettings,
   getCurrentTheme,
   getServiceSchedules,
+  getSpeakerFlyers,
   getDevotionals,
   getSermons,
   getAnnouncements,
@@ -15,6 +16,7 @@ export function usePublicContent() {
   const [homepageSettings, setHomepageSettings] = useState(null)
   const [currentTheme, setCurrentTheme] = useState(null)
   const [serviceSchedules, setServiceSchedules] = useState([])
+  const [speakerFlyers, setSpeakerFlyers] = useState([])
   const [devotionals, setDevotionals] = useState([])
   const [sermons, setSermons] = useState([])
   const [announcements, setAnnouncements] = useState([])
@@ -43,6 +45,7 @@ export function usePublicContent() {
           getHomepageSettings(),
           getCurrentTheme(),
           getServiceSchedules(),
+          getSpeakerFlyers({ signal: controller.signal }),
           getDevotionals({ signal: controller.signal }),
           getSermons({ signal: controller.signal }),
           getAnnouncements({ signal: controller.signal }),
@@ -56,6 +59,7 @@ export function usePublicContent() {
           homepageResult,
           themeResult,
           schedulesResult,
+          flyersResult,
           devotionalsResult,
           sermonsResult,
           announcementsResult,
@@ -76,6 +80,10 @@ export function usePublicContent() {
 
         if (schedulesResult.status === 'fulfilled') {
           setServiceSchedules(schedulesResult.value)
+        }
+
+        if (flyersResult.status === 'fulfilled') {
+          setSpeakerFlyers(flyersResult.value)
         }
 
         if (devotionalsResult.status === 'fulfilled') {
@@ -129,6 +137,7 @@ export function usePublicContent() {
     homepageSettings,
     currentTheme,
     serviceSchedules,
+    speakerFlyers,
     devotionals,
     sermons,
     loading,

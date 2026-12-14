@@ -3,7 +3,14 @@ import { demoVisuals } from '../assets/jki_home_demo_visuals'
 import { usePublicContent } from '../hooks/usePublicContent'
 
 function ServicesPage() {
-  const { serviceSchedules, loading, error } = usePublicContent()
+  const { churchSettings, speakerFlyers, loading, error } = usePublicContent()
+
+  const ministryData = churchSettings?.ministries
+  const ministries = Array.isArray(ministryData)
+    ? ministryData
+    : Array.isArray(ministryData?.ministries)
+      ? ministryData.ministries
+      : []
 
   return (
     <>
@@ -57,65 +64,85 @@ function ServicesPage() {
 
           {loading && (
             <p className="mt-14 text-sm text-silver">
-              Memuat jadwal pelayanan...
+              Memuat E-Flyer...
             </p>
           )}
 
           {!loading && error && (
             <p className="mt-14 text-sm text-silver">
-              Jadwal pelayanan belum dapat dimuat. Silakan coba kembali nanti.
+              E-Flyer belum dapat dimuat. Silakan coba kembali nanti.
             </p>
           )}
 
-          {!loading && !error && serviceSchedules.length === 0 && (
+          {!loading && !error && speakerFlyers.length === 0 && (
             <p className="mt-14 text-sm text-silver">
-              Belum ada jadwal pelayanan yang tersedia.
+              Belum ada E-Flyer yang tersedia.
             </p>
           )}
 
-          {!loading && !error && serviceSchedules.length > 0 && (
-            <div className="mt-14 grid gap-5 sm:grid-cols-2">
-              {serviceSchedules.map((item, index) => (
+          {!loading && !error && speakerFlyers.length > 0 && (
+            <div className="mt-14 grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {speakerFlyers.map((flyer) => (
                 <article
-                  key={item.id}
-                  className="surface-card group flex flex-col p-7 transition duration-300 hover:-translate-y-1 hover:border-gold/50 sm:p-9"
+                  key={flyer.id}
+                  className="surface-card overflow-hidden p-4 transition duration-300 hover:-translate-y-1 hover:border-gold/50 sm:p-5"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold tracking-widest text-gold">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-
-                    <span className="text-xs font-semibold tracking-wider text-silver">
-                      SERVICE SCHEDULE
-                    </span>
-                  </div>
-
-                  <h3 className="mt-10 font-heading text-2xl font-bold text-warm-white sm:text-3xl">
-                    {item.title}
-                  </h3>
-
-                  <div className="mt-7 border-y border-white/10 py-5">
-                    <div className="flex items-start gap-3">
-                      <span className="text-gold">◷</span>
-                      <span className="text-sm font-semibold leading-7 text-gold">
-                        {item.schedule_info}
-                      </span>
-                    </div>
-                  </div>
-
-                  <Link
-                    to="/contact"
-                    className="mt-8 inline-flex items-center gap-3 text-sm font-semibold text-gold transition hover:gap-5"
-                  >
-                    More Information
-                    <span aria-hidden="true">→</span>
-                  </Link>
+                  <img
+                    src={flyer.asset_url}
+                    alt={flyer.alt_text || flyer.file_name || 'JKI Home Church E-Flyer'}
+                    loading="lazy"
+                    className="mx-auto h-auto max-h-[70vh] w-full rounded-lg bg-black/30 object-contain"
+                  />
                 </article>
               ))}
             </div>
           )}
         </div>
       </section>
+
+      {/* MINISTRIES */}
+      {ministries.length > 0 && (
+        <section className="section-spacing bg-black">
+          <div className="container-wide">
+            <div className="max-w-2xl">
+              <p className="section-label">GROW & SERVE</p>
+
+              <h2 className="section-title mt-5">
+                Our
+                <span className="text-gold"> Ministries.</span>
+              </h2>
+
+              <p className="section-description mt-5">
+                Temukan tempat untuk bertumbuh, melayani, dan
+                menggunakan talenta yang Tuhan percayakan.
+              </p>
+            </div>
+
+            <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {ministries.map((item, index) => (
+                <article
+                  key={`${index}-${item.name}`}
+                  className="surface-card flex h-full flex-col p-7 transition duration-300 hover:-translate-y-1 hover:border-gold/50 sm:p-9"
+                >
+                  <span className="text-sm font-bold tracking-widest text-gold">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+
+                  <h3 className="mt-10 font-heading text-2xl font-bold text-warm-white">
+                    {item.name}
+                  </h3>
+
+                  {item.description && (
+                    <p className="mt-5 whitespace-pre-line text-sm leading-8 text-silver">
+                      {item.description}
+                    </p>
+                  )}
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* COMMUNITY */}
       <section className="section-spacing bg-black">
