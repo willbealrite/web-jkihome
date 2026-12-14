@@ -79,115 +79,124 @@ function HomePage() {
 
   return (
     <>
-      {/* HERO */}
-      {showHero && (
-        <section className="relative isolate flex min-h-[calc(100svh-5rem)] items-center overflow-hidden bg-black">
-          <div className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_75%_45%,rgba(197,164,109,0.18),transparent_45%),linear-gradient(110deg,#080808_15%,#171717_65%,#080808)]" />
+      {/* HERO + PARALLAX BACKGROUND */}
+      {(showHero || showAbout) && (
+        <div className="relative isolate">
+          {showHero && (
+            <div className="pointer-events-none sticky top-20 z-0 -mb-[calc(100svh-5rem)] h-[calc(100svh-5rem)] overflow-hidden">
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_45%,rgba(197,164,109,0.18),transparent_45%),linear-gradient(110deg,#080808_15%,#171717_65%,#080808)]" />
 
-          {heroBackground && (
-            <img
-              src={heroBackground}
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 -z-20 h-full w-full object-cover"
-            />
+              {heroBackground && (
+                <img
+                  src={heroBackground}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              )}
+
+              <div className="absolute inset-0 bg-linear-to-r from-black via-black/80 to-black/20" />
+
+              <div className="absolute -right-40 top-1/2 h-140 w-140 -translate-y-1/2 rounded-full border border-gold/10 shadow-[0_0_150px_rgba(197,164,109,0.08)]" />
+
+              <div className="absolute bottom-0 right-0 hidden h-1/2 w-1/3 bg-[radial-gradient(ellipse_at_bottom_right,rgba(197,164,109,0.12),transparent_65%)] lg:block" />
+            </div>
           )}
 
-          <div className="absolute inset-0 -z-10 bg-linear-to-r from-black via-black/80 to-black/20" />
+          {/* HERO CONTENT */}
+          {showHero && (
+            <section className="relative z-10 flex min-h-[calc(100svh-5rem)] items-center overflow-hidden bg-transparent">
+              <div className="container-wide py-24 sm:py-32">
+                <div className="max-w-4xl">
+                  <p className="section-label">{themeYear} {annualTheme}</p>
 
-          <div className="absolute -right-40 top-1/2 -z-10 h-140 w-140 -translate-y-1/2 rounded-full border border-gold/10 shadow-[0_0_150px_rgba(197,164,109,0.08)]" />
+                  <h1 className="mt-7 font-heading text-5xl font-extrabold leading-[1.08] tracking-tight text-warm-white sm:text-6xl lg:text-8xl">
+                    {heroTitle ? (
+                      heroTitle
+                    ) : (
+                      <>
+                        A Place to
+                        <span className="mt-2 block text-gold">
+                          Grow in Faith.
+                        </span>
+                      </>
+                    )}
+                  </h1>
 
-          <div className="container-wide py-24 sm:py-32">
-            <div className="max-w-4xl">
-              <p className="section-label">{themeYear} {annualTheme}</p>
+                  <p className="mt-8 max-w-xl text-base leading-8 text-warm-gray/75 sm:text-lg">
+                    {heroDescription}
+                  </p>
 
-              <h1 className="mt-7 font-heading text-5xl font-extrabold leading-[1.08] tracking-tight text-warm-white sm:text-6xl lg:text-8xl">
-                {heroTitle ? (
-                  heroTitle
-                ) : (
-                  <>
-                    A Place to
-                    <span className="mt-2 block text-gold">
-                      Grow in Faith.
-                    </span>
-                  </>
-                )}
-              </h1>
+                  <div className="mt-10 flex flex-col gap-4 sm:flex-row">
+                    {isExternalHeroCta ? (
+                      <a
+                        href={heroCtaUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn-primary min-w-48"
+                      >
+                        {heroCtaText}
+                        <span aria-hidden="true">→</span>
+                      </a>
+                    ) : (
+                      <Link
+                        to={heroCtaUrl}
+                        className="btn btn-primary min-w-48"
+                      >
+                        {heroCtaText}
+                        <span aria-hidden="true">→</span>
+                      </Link>
+                    )}
 
-              <p className="mt-8 max-w-xl text-base leading-8 text-warm-gray/75 sm:text-lg">
-                {heroDescription}
-              </p>
+                    <Link to="/services" className="btn btn-outline min-w-48">
+                      Our Services
+                    </Link>
+                  </div>
+                </div>
 
-              <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-                {isExternalHeroCta ? (
-                  <a
-                    href={heroCtaUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn btn-primary min-w-48"
-                  >
-                    {heroCtaText}
-                    <span aria-hidden="true">→</span>
-                  </a>
-                ) : (
-                  <Link
-                    to={heroCtaUrl}
-                    className="btn btn-primary min-w-48"
-                  >
-                    {heroCtaText}
-                    <span aria-hidden="true">→</span>
-                  </Link>
-                )}
-
-                <Link to="/services" className="btn btn-outline min-w-48">
-                  Our Services
-                </Link>
+                <div className="mt-20 flex items-center gap-4 sm:mt-28">
+                  <span className="h-px w-12 bg-gold" />
+                  <span className="text-xs font-semibold tracking-[0.2em] text-silver">
+                    WELCOME HOME
+                  </span>
+                </div>
               </div>
-            </div>
+            </section>
+          )}
 
-            <div className="mt-20 flex items-center gap-4 sm:mt-28">
-              <span className="h-px w-12 bg-gold" />
-              <span className="text-xs font-semibold tracking-[0.2em] text-silver">
-                WELCOME HOME
-              </span>
-            </div>
-          </div>
+          {/* ABOUT */}
+          {showAbout && (
+            <section className="relative z-20 section-spacing bg-charcoal">
+              <div className="container-shell grid gap-10 lg:grid-cols-2 lg:items-center">
+                <div>
+                  <p className="section-label">WELCOME HOME</p>
+                  <h2 className="section-title mt-5">
+                    More Than a Church.
+                    <span className="block text-gold">A Place to Belong.</span>
+                  </h2>
+                </div>
 
-          <div className="pointer-events-none absolute bottom-0 right-0 -z-10 hidden h-1/2 w-1/3 bg-[radial-gradient(ellipse_at_bottom_right,rgba(197,164,109,0.12),transparent_65%)] lg:block" />
-        </section>
-      )}
+                <div>
+                  <p className="section-description">
+                    {aboutDescription}
+                  </p>
 
-      {/* ABOUT */}
-      {showAbout && (
-        <section className="section-spacing bg-charcoal">
-          <div className="container-shell grid gap-10 lg:grid-cols-2 lg:items-center">
-            <div>
-              <p className="section-label">WELCOME HOME</p>
-              <h2 className="section-title mt-5">
-                More Than a Church.
-                <span className="block text-gold">A Place to Belong.</span>
-              </h2>
-            </div>
-
-            <div>
-              <p className="section-description">
-                {aboutDescription}
-              </p>
-
-              <Link
-                to="/about"
-                className="-mx-2 inline-flex shrink-0 origin-left items-center gap-3 rounded-md px-2 py-1 text-sm font-semibold text-gold transition-all duration-300 hover:-translate-x-1 hover:bg-gold/10 hover:text-warm-white hover:shadow-[0_0_18px_rgba(197,164,109,0.12)]"
-              >
-                Get to Know Us <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-          </div>
-        </section>
+                  <Link
+                    to="/about"
+                    className="-mx-2 inline-flex shrink-0 origin-left items-center gap-3 rounded-md px-2 py-1 text-sm font-semibold text-gold transition-all duration-300 hover:-translate-x-1 hover:bg-gold/10 hover:text-warm-white hover:shadow-[0_0_18px_rgba(197,164,109,0.12)]"
+                  >
+                    Get to Know Us <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </div>
+            </section>
+          )}
+        </div>
       )}
 
       {/* SERVICES */}
       {sectionVisibility.serviceSchedule !== false && (
-      <section className="section-spacing bg-black">
+      <section className="relative z-10 section-spacing bg-black">
         <div className="container-wide">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
