@@ -563,47 +563,49 @@ function HomePage() {
               ))}
             </div>
           ) : galleryAlbums.length > 0 ? (
-            <div className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className="mt-14 columns-2 gap-4 sm:columns-3 lg:columns-4">
               {galleryAlbums.slice(0, 4).map((album, index) => (
                 <Link
                   key={album.id}
                   to={`/gallery/${album.slug}`}
-                  className="group relative flex aspect-4/5 flex-col justify-between overflow-hidden rounded-xl border border-white/10 bg-surface p-5 transition duration-300 hover:border-gold/50 sm:p-7"
+                  className="group relative mb-4 inline-block w-full break-inside-avoid overflow-hidden rounded-xl border border-white/10 bg-surface align-top transition duration-300 hover:-translate-y-1 hover:border-gold/50"
                 >
                   {album.cover_asset_url ? (
                     <img
                       src={album.cover_asset_url}
                       alt={album.cover_caption || album.title}
                       loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      className="block h-auto w-full object-contain transition duration-500 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_30%,rgba(197,164,109,0.25),transparent_45%),linear-gradient(145deg,#34302a,#080808)]" />
+                    <div className="aspect-4/5 bg-[radial-gradient(ellipse_at_70%_30%,rgba(197,164,109,0.25),transparent_45%),linear-gradient(145deg,#34302a,#080808)]" />
                   )}
 
-                  <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/15 to-black/20" />
+                  <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/90 via-black/15 to-black/20" />
 
-                  <div className="relative flex items-center justify-between">
-                    <span className="text-xs font-bold tracking-widest text-gold">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                    <span className="text-lg text-warm-white/70 transition group-hover:translate-x-1 group-hover:text-gold">
-                      ↗
-                    </span>
-                  </div>
+                  <div className="absolute inset-0 flex flex-col justify-between p-5 sm:p-7">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold tracking-widest text-gold">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <span className="text-lg text-warm-white/70 transition group-hover:translate-x-1 group-hover:text-gold">
+                        ↗
+                      </span>
+                    </div>
 
-                  <div className="relative">
-                    {album.event_date && (
-                      <p className="mb-2 text-xs font-semibold tracking-wider text-gold">
-                        {formatAnnouncementDate(album.event_date)}
+                    <div>
+                      {album.event_date && (
+                        <p className="mb-2 text-xs font-semibold tracking-wider text-gold">
+                          {formatAnnouncementDate(album.event_date)}
+                        </p>
+                      )}
+                      <h3 className="font-heading text-base font-bold text-warm-white sm:text-xl">
+                        {album.title}
+                      </h3>
+                      <p className="mt-2 text-xs text-warm-white/60">
+                        {Number(album.photo_count) || 0} Photos
                       </p>
-                    )}
-                    <h3 className="font-heading text-base font-bold text-warm-white sm:text-xl">
-                      {album.title}
-                    </h3>
-                    <p className="mt-2 text-xs text-warm-white/60">
-                      {Number(album.photo_count) || 0} Photos
-                    </p>
+                    </div>
                   </div>
                 </Link>
               ))}

@@ -31,7 +31,7 @@ function Navbar() {
         <Link
           to="/"
           onClick={() => setMenuOpen(false)}
-          className="flex shrink-0 items-center gap-3"
+          className="flex shrink-0 items-center gap-3 transition-transform duration-300 hover:-translate-y-1 hover:scale-[1.03]"
           aria-label="JKI Home Church - Home"
         >
           <img
@@ -60,7 +60,7 @@ function Navbar() {
         </div>
 
         {/* RIGHT ACTIONS */}
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-3 transition-transform duration-300 hover:-translate-y-1 hover:scale-[1.03]">
           {!menuOpen && (
             <Link
               to="/contact"

@@ -205,7 +205,7 @@ function ContactPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="WhatsApp JKI Home Church"
-                      className="flex items-center gap-3 transition hover:text-gold"
+                      className="flex items-center gap-3 origin-left transition-all duration-300 hover:-translate-y-1 hover:scale-[1.03] hover:text-gold"
                     >
                       <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 text-[#25D366]" fill="currentColor" aria-hidden="true">
                         <path d="M20.5 3.5A11.8 11.8 0 0 0 2 17.7L.5 23.5l6-1.6a11.8 11.8 0 0 0 14-18.4ZM12 21a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.5.9.9-3.4-.2-.4A9.8 9.8 0 1 1 12 21Zm5.4-7.3c-.3-.2-1.7-.9-2-1-.3-.1-.5-.2-.7.2l-.9 1c-.2.2-.3.2-.6.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.6-2c-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.6l-.9-2.1c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.6.1-.9.4-.3.4-1.2 1.2-1.2 2.8s1.2 3.2 1.4 3.4c.2.2 2.4 3.7 5.8 5 .8.3 1.4.5 1.9.6.8.2 1.5.2 2 .1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.2-.3-.3-.6-.5Z" />
@@ -218,7 +218,7 @@ function ContactPage() {
                     <a
                       href={`mailto:${email}`}
                       aria-label="Email JKI Home Church"
-                      className="flex items-center gap-3 transition hover:text-gold"
+                      className="flex items-center gap-3 origin-left transition-all duration-300 hover:-translate-y-1 hover:scale-[1.03] hover:text-gold"
                     >
                       <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-warm-white" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <rect x="3" y="5" width="18" height="14" rx="2" />
