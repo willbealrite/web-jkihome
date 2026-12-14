@@ -281,3 +281,71 @@ Modul pengelolaan konten dan pengaturan website direncanakan mengikuti kebutuhan
 ---
 
 Dokumentasi ini diperbarui mengikuti perkembangan implementasi website publik, fondasi Admin Panel, dan rencana pengembangan Website Management JKI Home Church.
+
+## Implementasi Terbaru — Desember 2026
+
+### Content Management
+
+Modul berikut sudah tersedia pada Admin Panel:
+
+- **Themes:** CRUD Annual Theme dan Monthly Theme, termasuk status publikasi. Annual Theme terintegrasi dengan Homepage dan Annual Theme Bar.
+- **Devotionals:** Pengelolaan renungan harian.
+- **Speakers & Flyers:** Pengelolaan E-Flyer pembicara, upload, aktivasi, dan penghapusan.
+- **Service Schedules:** Pengelolaan jadwal ibadah dan kegiatan gereja.
+- **Sermons:** Pengelolaan konten khotbah.
+- **Gallery:** Pengelolaan album, kategori, dan foto.
+- **Announcements:** Pengelolaan pengumuman beserta kategori dan media.
+
+### Modul Website Management yang Telah Selesai
+
+Keempat modul berikut sudah diimplementasikan pada Admin Panel:
+
+#### 1. Homepage Settings
+
+- Pengaturan Hero Section.
+- Pemilihan Featured Announcement.
+- Pengaturan visibilitas section Homepage.
+- Pemilihan gambar Hero dari Media Library.
+
+#### 2. Church Settings
+
+- Identitas dan deskripsi gereja.
+- History, vision, mission, core values, dan ministries.
+- Alamat, telepon, WhatsApp, email, dan Google Maps.
+- Pengaturan media sosial.
+- Informasi afiliasi gereja beserta logo dan website.
+- Pengelolaan Service Schedules.
+- Data terintegrasi dengan halaman publik yang relevan.
+
+#### 3. Church Documents
+
+- Upload dan pengelolaan dokumen gereja.
+- Kategori Susunan Organisasi Gereja, Legalitas Gereja, dan Informasi Persembahan.
+- Pengaturan judul, deskripsi, dan status publikasi.
+- Edit dan hapus dokumen.
+
+#### 4. Media Library
+
+- Pengelolaan aset media website.
+- Upload dan pencarian file.
+- Pengelolaan foto dan media untuk kebutuhan website.
+- Integrasi media dengan fitur Gallery dan pengaturan website.
+
+### Implementasi Homepage dan Website Publik
+
+- **Homepage Parallax:** Efek parallax pada Hero dan About Section saat halaman digulir.
+- **Annual Theme Integration:** Tema tahunan diambil dari public theme API dan mengikuti tema berstatus Published.
+- **Annual Theme Bar:** Bar tetap di bagian bawah viewport pada seluruh halaman publik.
+- **Dynamic Annual Theme:** Perubahan Annual Theme melalui Admin diperbarui pada Homepage dan Annual Theme Bar setelah halaman publik dimuat ulang.
+- **Speaker Flyers Integration:** E-Flyer aktif ditampilkan pada Homepage dan Services.
+- **Dynamic Church Settings:** Informasi gereja digunakan pada Footer, Contact, dan About sesuai kebutuhan halaman.
+- **Responsive Navbar:** Navigasi publik mendukung tampilan desktop dan mobile.
+- **Contact Page:** Informasi kontak dan pesan sambutan terintegrasi dengan data gereja.
+
+Monthly Theme tetap dikelola melalui Admin Panel. Informasi tema bulanan untuk pengunjung disampaikan melalui E-Flyer pada halaman Services, tanpa menambahkan tampilan Monthly Theme terpisah.
+
+### Status Website Management
+
+Website Management bukan lagi sekadar rencana pengembangan. Homepage Settings, Church Settings, Church Documents, dan Media Library sudah memiliki halaman Admin dan integrasi backend sesuai fungsi masing-masing.
+
+Dokumentasi ini memperbarui status pada bagian roadmap sebelumnya. Fitur yang belum diimplementasikan tetap dianggap sebagai rencana pengembangan.\n

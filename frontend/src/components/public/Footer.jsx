@@ -15,7 +15,7 @@ const navigation = [
 ]
 
 function Footer() {
-  const { churchSettings, currentTheme } = usePublicContent()
+  const { churchSettings } = usePublicContent()
 
   const churchName =
     churchSettings?.churchName || 'JKI Home Church'
@@ -40,11 +40,6 @@ function Footer() {
     tiktok: churchSettings?.socialMedia?.tiktok?.trim() || '',
   }
 
-  const themeYear =
-    currentTheme?.year || new Date().getFullYear()
-
-  const annualTheme =
-    currentTheme?.annualTheme?.title || 'THE YEAR OF PREPARATION'
 
 
   return (
@@ -139,6 +134,10 @@ function Footer() {
               )}
             </div>
           </div>
+
+          <p className="mt-8 text-sm text-silver">
+            © {new Date().getFullYear()} {churchName}. All rights reserved.
+          </p>
         </div>
 
         {/* Navigation */}
@@ -224,18 +223,7 @@ function Footer() {
         </div>
       </div>
 
-      {/* Copyright & Annual Theme */}
-      <div className="border-t border-white/10">
-        <div className="container-wide flex flex-col gap-3 py-6 text-sm text-silver sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {new Date().getFullYear()} {churchName}. All rights reserved.
-          </p>
 
-          <p className="font-semibold tracking-wider">
-            {themeYear} {annualTheme}
-          </p>
-        </div>
-      </div>
     </footer>
   )
 }
