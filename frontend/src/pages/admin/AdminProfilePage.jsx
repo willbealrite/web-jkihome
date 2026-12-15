@@ -2,7 +2,7 @@ import { useAdminAuth } from '../../contexts/useAdminAuth'
 
 function ProfileField({ label, value }) {
   return (
-    <div className="rounded-lg border border-white/10 bg-white/[0.02] p-4">
+    <div className="rounded-lg border border-white/10 bg-white/2 p-4">
       <p className="text-xs font-semibold tracking-wider text-muted">
         {label}
       </p>

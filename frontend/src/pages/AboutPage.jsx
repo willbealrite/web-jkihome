@@ -318,8 +318,8 @@ function AboutPage() {
             </h2>
 
             <p className="section-description mt-5">
-              Kami menantikan kesempatan untuk bertemu dan
-              beribadah bersama kamu.
+              Kami selalu menantikan kesempatan untuk dapat
+              bertemu dan beribadah bersama.
             </p>
           </div>
 
