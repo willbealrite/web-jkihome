@@ -55,6 +55,9 @@ import {
 
 const app = express()
 
+// Trust the single reverse proxy used by the hosting platform.
+app.set('trust proxy', 1)
+
 // -----------------------------------------------------
 // 1. Security Headers
 // -----------------------------------------------------
