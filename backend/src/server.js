@@ -2,8 +2,9 @@ import app from './app.js'
 import pool from './config/database.js'
 import { startThemePublisher } from './jobs/theme-publisher.job.js'
 import { startMediaDeletionWorker } from './services/media-deletion.service.js'
+import { env } from './config/env.js'
 
-const PORT = Number(process.env.PORT) || 3000
+const PORT = env.port
 
 async function startServer() {
   let server

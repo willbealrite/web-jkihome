@@ -9,6 +9,11 @@ const pool = new Pool({
   database: env.database.name,
   user: env.database.user,
   password: env.database.password,
+
+  ssl: env.nodeEnv === 'production'
+    ? { rejectUnauthorized: false }
+    : undefined,
+
   max: 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 5000,
