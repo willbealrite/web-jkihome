@@ -62,18 +62,21 @@ function ContactPage() {
 
   return (
     <>
-      {/* HERO */}
-      <section className="relative isolate overflow-hidden bg-black">
-        <img
-          src={demoVisuals.about}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 -z-20 h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 -z-10 bg-black/75" />
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_40%,rgba(197,164,109,0.16),transparent_45%)]" />
+      {/* HERO + PARALLAX BACKGROUND */}
+      <div className="relative isolate overflow-clip">
+        <div className="pointer-events-none sticky top-20 z-0 -mb-[calc(100svh-5rem)] h-[calc(100svh-5rem)] overflow-hidden">
+          <img
+            src={demoVisuals.about}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-black/75" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_40%,rgba(197,164,109,0.16),transparent_45%)]" />
+        </div>
 
-        <div className="container-shell py-24 sm:py-32">
+        <section className="relative z-10 flex min-h-[calc(100svh-5rem)] items-center overflow-hidden bg-transparent">
+          <div className="container-shell py-24 sm:py-32">
           <p className="section-label">YOU ARE WELCOME HERE</p>
 
           <h1 className="section-title mt-6 max-w-5xl text-5xl sm:text-6xl lg:text-7xl">
@@ -82,20 +85,20 @@ function ContactPage() {
           </h1>
 
           <p className="section-description mt-8 max-w-2xl">
-            Kami menantikan kesempatan untuk menyambut kamu.
-            Mari beribadah, mengenal Kristus, dan bertumbuh
-            bersama keluarga JKI Home Church.
+            Kami menantikan kesempatan untuk menyambut saudara.
+            Mari beribadah, mengenal Kristus lebih dalam dan
+            bertumbuh bersama dalam Tuhan.
           </p>
 
           <a href="#visit-information" className="btn btn-primary mt-10">
             Plan Your Visit
             <span aria-hidden="true">↓</span>
           </a>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      {/* VISIT INFORMATION */}
-      <section id="visit-information" className="section-spacing bg-charcoal">
+        {/* VISIT INFORMATION */}
+        <section id="visit-information" className="relative z-20 section-spacing bg-charcoal">
         <div className="container-wide">
           <div className="max-w-2xl">
             <p className="section-label">COME AS YOU ARE</p>
@@ -106,9 +109,9 @@ function ContactPage() {
             </h2>
 
             <p className="section-description mt-5">
-              Apakah kamu baru pertama kali berkunjung atau sudah
-              menjadi bagian dari keluarga gereja, selalu ada tempat
-              untuk kamu di JKI Home Church.
+              Apakah saudara baru pertama kali berkunjung atau sudah
+              menjadi bagian dari keluarga gereja? Karena selalu ada
+              tempat untuk saudara di JKI Home Church.
             </p>
           </div>
 
@@ -139,7 +142,8 @@ function ContactPage() {
             </div>
           )}
         </div>
-      </section>
+        </section>
+      </div>
 
       {/* CHURCH ADDRESS & CONTACT */}
       <section className="section-spacing bg-black">

@@ -3,18 +3,21 @@ import { demoVisuals } from '../assets/jki_home_demo_visuals'
 function OfferingPage() {
   return (
     <>
-      {/* HERO */}
-      <section className="relative isolate overflow-hidden bg-black">
-        <img
-          src={demoVisuals.offering}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 -z-20 h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 -z-10 bg-black/75" />
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_45%,rgba(197,164,109,0.18),transparent_48%)]" />
+      {/* HERO + PARALLAX BACKGROUND */}
+      <div className="relative isolate overflow-clip">
+        <div className="pointer-events-none sticky top-20 z-0 -mb-[calc(100svh-5rem)] h-[calc(100svh-5rem)] overflow-hidden">
+          <img
+            src={demoVisuals.offering}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-black/75" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_45%,rgba(197,164,109,0.18),transparent_48%)]" />
+        </div>
 
-        <div className="container-shell py-24 text-center sm:py-32">
+        <section className="relative z-10 flex min-h-[calc(100svh-5rem)] items-center overflow-hidden bg-transparent">
+          <div className="container-shell py-24 text-center sm:py-32">
           <p className="section-label">JKI HOME CHURCH</p>
 
           <h1 className="section-title mt-6 text-5xl sm:text-6xl lg:text-7xl">
@@ -26,11 +29,11 @@ function OfferingPage() {
             Dukungan dan kemurahan hati jemaat menjadi bagian dari
             pelayanan dan pekerjaan Tuhan melalui JKI Home Church.
           </p>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      {/* GENERAL GIVING */}
-      <section className="section-spacing bg-charcoal">
+        {/* GENERAL GIVING */}
+        <section className="relative z-20 section-spacing bg-charcoal">
         <div className="container-wide">
           <div className="mx-auto max-w-3xl text-center">
             <p className="section-label">GIVE WITH A JOYFUL HEART</p>
@@ -93,7 +96,8 @@ function OfferingPage() {
             </div>
           </div>
         </div>
-      </section>
+        </section>
+      </div>
 
       {/* BUILDING FUND */}
       <section className="section-spacing bg-black">

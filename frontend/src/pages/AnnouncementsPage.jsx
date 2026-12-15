@@ -57,18 +57,21 @@ function AnnouncementsPage() {
 
   return (
     <>
-      {/* HERO */}
-      <section className="relative isolate overflow-hidden bg-black">
-        <img
-          src={demoVisuals.announcements}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 -z-20 h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 -z-10 bg-black/75" />
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_40%,rgba(197,164,109,0.16),transparent_45%)]" />
+      {/* HERO + PARALLAX BACKGROUND */}
+      <div className="relative isolate overflow-clip">
+        <div className="pointer-events-none sticky top-20 z-0 -mb-[calc(100svh-5rem)] h-[calc(100svh-5rem)] overflow-hidden">
+          <img
+            src={demoVisuals.announcements}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-black/75" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_40%,rgba(197,164,109,0.16),transparent_45%)]" />
+        </div>
 
-        <div className="container-shell py-24 sm:py-32">
+        <section className="relative z-10 flex min-h-[calc(100svh-5rem)] items-center overflow-hidden bg-transparent">
+          <div className="container-shell py-24 sm:py-32">
           <p className="section-label">WHAT'S HAPPENING</p>
 
           <h1 className="section-title mt-6 max-w-5xl text-5xl sm:text-6xl lg:text-7xl">
@@ -77,14 +80,13 @@ function AnnouncementsPage() {
           </h1>
 
           <p className="section-description mt-8 max-w-2xl">
-            Temukan informasi, kabar terbaru, dan berbagai kegiatan
-            seputar kehidupan keluarga JKI Home Church.
+            Informasi, news dan berbagai kegiatan di JKI Home Church.
           </p>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      {/* ANNOUNCEMENT LIST */}
-      <section className="section-spacing bg-charcoal">
+        {/* ANNOUNCEMENT LIST */}
+        <section className="relative z-20 section-spacing bg-charcoal">
         <div className="container-wide">
           <div className="max-w-2xl">
             <p className="section-label">CHURCH UPDATES</p>
@@ -175,7 +177,8 @@ function AnnouncementsPage() {
             </div>
           )}
         </div>
-      </section>
+        </section>
+      </div>
 
       {/* CLOSING */}
       <section className="relative isolate overflow-hidden bg-black">

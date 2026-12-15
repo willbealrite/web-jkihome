@@ -17,18 +17,21 @@ function AboutPage() {
 
   return (
     <>
-      {/* ABOUT HERO */}
-      <section className="relative isolate overflow-hidden bg-black">
-        <img
-          src={demoVisuals.about}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 -z-20 h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 -z-10 bg-black/75" />
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_40%,rgba(197,164,109,0.13),transparent_45%)]" />
+      {/* ABOUT HERO + PARALLAX BACKGROUND */}
+      <div className="relative isolate overflow-clip">
+        <div className="pointer-events-none sticky top-20 z-0 -mb-[calc(100svh-5rem)] h-[calc(100svh-5rem)] overflow-hidden">
+          <img
+            src={demoVisuals.about}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-black/75" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_40%,rgba(197,164,109,0.13),transparent_45%)]" />
+        </div>
 
-        <div className="container-shell py-24 sm:py-32">
+        <section className="relative z-10 flex min-h-[calc(100svh-5rem)] items-center overflow-hidden bg-transparent">
+          <div className="container-shell py-24 sm:py-32">
           <p className="section-label">GET TO KNOW US</p>
 
           <h1 className="section-title mt-6 max-w-5xl text-5xl sm:text-6xl lg:text-7xl">
@@ -52,11 +55,11 @@ function AboutPage() {
               Get in Touch
             </Link>
           </div>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      {/* OUR STORY */}
-      <section className="section-spacing bg-charcoal">
+        {/* OUR STORY */}
+        <section className="relative z-20 section-spacing bg-charcoal">
         <div className="container-shell grid gap-12 lg:grid-cols-2 lg:items-center">
           <div>
             <p className="section-label">OUR STORY</p>
@@ -79,10 +82,10 @@ function AboutPage() {
             </p>
           </div>
         </div>
-      </section>
+        </section>
+      </div>
 
-      
-{/* LEAD PASTOR */}
+      {/* LEAD PASTOR */}
 <section className="relative overflow-hidden bg-charcoal py-20 text-white md:py-28">
   <div className="mx-auto grid max-w-7xl items-start gap-12 px-6 md:px-10 lg:grid-cols-2 lg:gap-20">
 

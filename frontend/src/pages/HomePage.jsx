@@ -115,9 +115,9 @@ function HomePage() {
                       heroTitle
                     ) : (
                       <>
-                        A Place to
-                        <span className="mt-2 block text-gold">
-                          Grow in Faith.
+                        House of
+                        <span className="mt-2 block text-6xl text-gold sm:text-7xl lg:text-9xl">
+                          Metanoia
                         </span>
                       </>
                     )}

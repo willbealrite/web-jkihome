@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router'
 
 const navigation = [
@@ -16,6 +16,65 @@ const navigation = [
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [isHidden, setIsHidden] = useState(false)
+
+  useEffect(() => {
+    let lastScrollY = window.scrollY
+    let animationFrame = null
+    let hidden = false
+
+    const handleScroll = () => {
+      if (animationFrame) return
+
+      animationFrame = window.requestAnimationFrame(() => {
+        animationFrame = null
+
+        const currentScrollY = window.scrollY
+        const footer = document.querySelector('footer')
+
+        if (!footer || currentScrollY <= 0) {
+          hidden = false
+          setIsHidden(false)
+          lastScrollY = currentScrollY
+          return
+        }
+
+        const scrollDelta = currentScrollY - lastScrollY
+        const footerBottom = footer.getBoundingClientRect().bottom
+        const viewportBottom = window.innerHeight
+
+        if (
+          scrollDelta > 0 &&
+          !hidden &&
+          footerBottom <= viewportBottom + 80
+        ) {
+          hidden = true
+          setIsHidden(true)
+        }
+
+        if (
+          scrollDelta < 0 &&
+          hidden &&
+          footerBottom >= viewportBottom + 220
+        ) {
+          hidden = false
+          setIsHidden(false)
+        }
+
+        lastScrollY = currentScrollY
+      })
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+
+      if (animationFrame) {
+        window.cancelAnimationFrame(animationFrame)
+      }
+    }
+  }, [])
 
   const linkClass = ({ isActive }) =>
     `rounded-md px-2.5 py-2 text-base transition-all duration-200 active:scale-95 ${
@@ -25,7 +84,15 @@ function Navbar() {
     }`
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-black/90 backdrop-blur-xl">
+    <div className="relative h-20 shrink-0">
+      <header
+        className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-black/90 backdrop-blur-xl"
+        style={{
+          transform: isHidden ? 'translateY(-100%)' : 'translateY(0)',
+          transition: 'transform 5000ms cubic-bezier(0.16, 1, 0.3, 1)',
+          willChange: 'transform',
+        }}
+      >
       <nav className="flex w-full min-h-20 items-center justify-between gap-3 px-6 sm:gap-6 sm:px-10 lg:px-14 xl:px-16">
         {/* LOGO */}
         <Link
@@ -122,6 +189,7 @@ function Navbar() {
         </div>
       )}
     </header>
+    </div>
   )
 }
 
